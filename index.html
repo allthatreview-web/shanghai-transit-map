@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>상하이 어디가지? · 동네 노선도</title>
+<meta name="description" content="상하이 구베이·푸시·푸둥 지하철·버스 노선과 쇼핑몰·맛집·미슐랭·한식·카페·아이와 갈 곳을 출발지 기준으로 찾는 비회원 무료 생활 지도">
 <meta name="theme-color" content="#007763">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="상하이 어디가지?">
@@ -140,6 +141,11 @@ h3{font-size:14.5px;font-weight:800;margin:18px 0 8px}
 .btn.g{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
 .btn.dp{background:light-dark(#ff6633,#e05a2b);color:#fff}
 .btn.dp:hover{filter:brightness(.95)}
+.btn.nav{background:light-dark(#1565c0,#2d7fe0);color:#fff}
+.btn.nav:hover{filter:brightness(.95)}
+.src-adm{font-size:11.5px;color:var(--mute);text-decoration:underline;margin-top:4px;display:inline-block}
+.src-adm:hover{color:var(--ink)}
+.fav-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:var(--soft);border:1px solid var(--line);margin:4px 0 6px;font-size:12.5px}
 .btn.on-fav{background:var(--acc);color:#fff}
 .btn.on-done{background:var(--h1);color:#fff}
 .btn.del{background:#c92a2a;color:#fff}
@@ -336,12 +342,11 @@ dialog .dlg-big{width:100%;height:44px;border-radius:12px;background:var(--soft)
 <header id="topbar">
   <button class="brand" data-a="home" aria-label="처음 화면으로">
     <svg width="30" height="30" viewBox="0 0 36 36"><path fill="#00816a" d="M1 10L12 5V30L1 35ZM23 10L35 5V30L23 35Z"/><path fill="#63c6a2" d="M12 5L23 10V35L12 30Z"/><path fill="#ff7359" stroke="#fff" stroke-width="1.6" d="M19 22Q1 1 19 1Q37 1 19 22"/><circle cx="19" cy="9" r="3.3" fill="#fff"/></svg>
-    <span>상하이 어디가지?</span><small>v9</small>
+    <span>상하이 어디가지?</span><small>v10</small>
   </button>
   <div class="tbar-r">
     <button class="tb-btn" data-a="noticedlg" aria-label="사이트 안내 및 공지"><span id="info-ico"></span><span class="tb-lbl-hide">안내</span></button>
     <button class="tb-btn" id="hdr-fav" data-a="hdrfav" aria-label="찜한 장소"></button>
-    <button class="tb-btn" data-a="syncview"><span class="tb-lbl-hide">시트·CSV</span><span id="sy-ico"></span></button>
     <button class="tb-btn pri" data-a="addform">+ 추가</button>
   </div>
 </header>
@@ -417,7 +422,6 @@ const ico=(k,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" stroke=
 
 $('srch-ico').innerHTML=ico('search',19);
 $('info-ico').innerHTML=ico('info',16);
-$('sy-ico').innerHTML=ico('sheet',16);
 document.querySelector('[data-a=zin]').innerHTML=ico('plus',18);
 document.querySelector('[data-a=zout]').innerHTML=ico('minus',18);
 document.querySelector('[data-a=zhome]').innerHTML=ico('center',18);
@@ -465,21 +469,23 @@ const ICATS=[
 
 let ST,LN,SP,RT,PL,HM,BR=[],stLines=[],spRoutes=[],idx=[],H=null,V={t:'home'},tab='places',lim=40,mapMode='vec';
 let pickM=null,pickPt=null,addCat='f',addTags=new Set();
-let sheetUrl='',sheetStatus='loading',sheetCount=0,csvParsed=[];
+let sheetUrl='',sheetStatus='loading',sheetCount=0,csvParsed=[],adminUnlocked=false,sharedFavKeys=null;
 let commentCnt=new Map(),commentCache=new Map();
-let F={c:{m:1,f:1,s:1},scope:'all',area:'all',tag:'',cur:true,mich:false,dedup:false,fav:false,q:''};
+let F={c:{m:1,f:1,s:1},scope:'all',area:'all',tag:'',cur:true,mich:false,dedup:false,fav:false,u30:false,indoor:false,free:false,q:''};
 let U={fav:{},done:{},memo:{}};
 try{const u=JSON.parse(localStorage.getItem('sh-transit-user'));if(u)U={fav:u.fav||{},done:u.done||{},memo:u.memo||{}}}catch{}
 const saveU=()=>{try{localStorage.setItem('sh-transit-user',JSON.stringify(U))}catch{}};
-const save=()=>{try{localStorage.setItem('sh-transit',JSON.stringify({v:2,k:H&&(H.org!=null?['h',HM[H.org][0],HM[H.org][2],HM[H.org][3]]:[H.k,H.n,H.lat,H.lng]),tab,c:F.c,scope:F.scope,area:F.area,tag:F.tag,cur:F.cur,mich:F.mich,dedup:F.dedup,fav:F.fav,mapMode}))}catch{}};
+const save=()=>{try{localStorage.setItem('sh-transit',JSON.stringify({v:3,k:H&&(H.org!=null?['h',HM[H.org][0],HM[H.org][2],HM[H.org][3]]:[H.k,H.n,H.lat,H.lng]),tab,c:F.c,scope:F.scope,area:F.area,tag:F.tag,cur:F.cur,mich:F.mich,dedup:F.dedup,fav:F.fav,u30:F.u30,indoor:F.indoor,free:F.free,mapMode}))}catch{}};
 const badge=(l)=>{const c=l.c,n=parseInt(c.slice(1),16),y=.299*(n>>16)+.587*(n>>8&255)+.114*(n&255);return`<span class="b" style="background:${c};color:${y>140?'#10201f':'#fff'}">${esc(l.name)}</span>`};
 const bb=r=>`<span class="b bus">${esc(r)}</span>`;
 const koS=s=>kS(s),koR=r=>r.replace(/路$/,'번').replace(/线$/,'선').replace('路区间','번 구간').replace('区间',' 구간').replace('夜宵','심야').replace('专线','전용선');
 
 const estMinWalk=d=>Math.max(1,Math.round(d*1.25/75));
-const estMinMetro=w=>estMinWalk(w.fd||0)+Math.round(w.n*2.3)+estMinWalk(w.d);
-const estMinBus=b=>Math.round(b.n*3.5)+estMinWalk(b.d)+6;
-const estMin=p=>{const w=p.w;if(w.walk<=800)return estMinWalk(w.walk);const c=[];if(w.metro)c.push(estMinMetro(w.metro));if(w.bus.length)c.push(estMinBus(w.bus[0]));if(c.length)return Math.min(...c);return null};
+const estMinMetro=w=>estMinWalk(w.fd||0)+4+Math.round(w.n*2.3)+estMinWalk(w.d);
+const estMinBus=b=>estMinWalk(b.fd||0)+6+Math.round(b.n*3.0)+estMinWalk(b.d);
+const estMinPath=pa=>estMinWalk(H.from.find(x=>x[0]==pa.start)?.[1]||0)+4+Math.round(pa.sg.reduce((s,g)=>s+g.s.length-1,0)*2.3)+(pa.sg.length-1)*5+estMinWalk(pa.d);
+const calcEta=p=>{const w=p.w;if(!w)return null;const c=[];if(w.walk<=1500)c.push(estMinWalk(w.walk));if(w.metro)c.push(estMinMetro(w.metro));if(w.bus.length)c.push(estMinBus(w.bus[0]));if(!c.length){const pa=path(p);if(pa&&pa.sg.length)c.push(estMinPath(pa))}return c.length?Math.min(...c):null};
+const estMin=p=>p.eta!=null?p.eta:calcEta(p);
 
 const scrollToList=()=>{if(innerWidth<=860)setTimeout(()=>{const el=$('body');if(!el)return;const top=Math.max(0,el.getBoundingClientRect().top+window.scrollY-58);window.scrollTo({top,behavior:'auto'})},30)};
 
@@ -576,8 +582,8 @@ function rowToPlace(r,i){
   o.key='u|'+r.id;
   o.sb=searchBlob(o);
   o.st=ST.map((s,j)=>[j,dist(o.lat,o.lng,s[2],s[3])]).sort((a,b)=>a[1]-b[1]).slice(0,5).filter((x,j)=>!j||x[1]<1500);
-  o.sp=nearSp(o.lat,o.lng,500);
-  if(H)o.w=access(o);
+  o.sp=nearSp(o.lat,o.lng,850);
+  if(H){o.w=access(o);o.eta=calcEta(o)}
   return o;
 }
 async function loadUserPlaces(){
@@ -677,8 +683,8 @@ async function loadSheetPlaces(manualUrl){
       o.key='sh|'+o.c+'|'+o.zh+'|'+o.lat.toFixed(4);
       o.sb=searchBlob(o);
       o.st=ST.map((s,j)=>[j,dist(o.lat,o.lng,s[2],s[3])]).sort((a,b)=>a[1]-b[1]).slice(0,5).filter((x,j)=>!j||x[1]<1500);
-      o.sp=nearSp(o.lat,o.lng,500);
-      if(H)o.w=access(o);
+      o.sp=nearSp(o.lat,o.lng,850);
+      if(H){o.w=access(o);o.eta=calcEta(o)}
       return o;
     });
     PL=basePl.concat(shPl).map((p,idx)=>{p.i=idx;return p});
@@ -697,10 +703,19 @@ function prep(){
   HM.forEach((h,i)=>idx.push({k:'h',i,zh:h[0],a:[norm(h[0]),norm(h[1]),norm(ko(h[1])),norm(h[4]),...h[7].map(norm)],g:h[5]<3?[norm(PH[h[5]]),norm('고북'+h[5]+'기'),norm('古北'+(h[5]==1?'一期':'二期'))]:[],w:0}));
   const grid={};SP.forEach((s,i)=>(grid[(s[2]*150|0)+','+(s[3]*130|0)]??=[]).push(i));
   nearSp=(y,x,m)=>{const o=[],a=y*150|0,b=x*130|0;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const k of grid[(a+i)+','+(b+j)]||[]){const d=dist(y,x,SP[k][2],SP[k][3]);if(d<=m)o.push([k,d])}return o.sort((p,q)=>p[1]-q[1])};
-  PL=PL.map((p,i)=>{const raw=!!p[6],meta=(p[7]&&typeof p[7]=='object')?p[7]:{};const o={i,c:p[0],zh:p[1],ko:raw?ko(p[2]):p[2],lat:p[3],lng:p[4],d:p[5]||'',cur:!raw,m:meta.m||'',by:meta.by||'',why:meta.why||'',menu:meta.menu||[],mall:meta.mall||'',fl:meta.fl||'',price:meta.price||'',feat:meta.feat||[],area:meta.area||classifyAreaJS(p[3],p[4]),tags:meta.tags||[],detail:meta.detail||'',pros:Array.isArray(meta.pros)?meta.pros:[],cons:Array.isArray(meta.cons)?meta.cons:[],tip:meta.tip||'',sources:Array.isArray(meta.sources)?meta.sources:[],yt_ch:meta.yt_ch||'',hours:meta.hours||'',addr:meta.addr||'',ver:meta.ver||'',multi:meta.multi||0};o.key=placeKey(o);o.sb=searchBlob(o);return o});
+  PL=PL.map((p,i)=>{const raw=!!p[6],meta=(p[7]&&typeof p[7]=='object')?p[7]:{};const o={i,c:p[0],zh:p[1],ko:raw?ko(p[2]):p[2],lat:p[3],lng:p[4],d:p[5]||'',cur:!raw,m:meta.m||'',by:meta.by||'',why:meta.why||'',menu:meta.menu||[],mall:meta.mall||'',fl:meta.fl||'',price:meta.price||'',feat:meta.feat||[],area:meta.area||classifyAreaJS(p[3],p[4]),tags:meta.tags||[],detail:meta.detail||'',pros:Array.isArray(meta.pros)?meta.pros:[],cons:Array.isArray(meta.cons)?meta.cons:[],tip:meta.tip||'',sources:Array.isArray(meta.sources)?meta.sources:[],yt_ch:meta.yt_ch||'',hours:meta.hours||'',addr:meta.addr||'',ver:meta.ver||'',multi:meta.multi||0};o.key=placeKey(o);return o});
+  const mallKoByZh=new Map();for(const p of PL)if(p.c=='m'&&p.cur)mallKoByZh.set(p.zh,p.ko.replace(/[（(][^）)]*[）)]/g,'').trim());
   for(const p of PL){
     p.st=ST.map((s,i)=>[i,dist(p.lat,p.lng,s[2],s[3])]).sort((a,b)=>a[1]-b[1]).slice(0,5).filter((x,j)=>!j||x[1]<1500);
-    p.sp=nearSp(p.lat,p.lng,500);
+    p.sp=nearSp(p.lat,p.lng,850);
+  }
+  const koFreq=new Map();for(const p of PL)if(p.cur)koFreq.set(p.ko,(koFreq.get(p.ko)||0)+1);
+  for(const p of PL){
+    if(p.cur&&(koFreq.get(p.ko)||0)>1&&!/[·(（]/.test(p.ko)){
+      const loc=(p.mall&&mallKoByZh.get(p.mall))||(p.st[0]?kS(ST[p.st[0][0]]):'');
+      if(loc)p.ko=`${p.ko} · ${loc}`;
+    }
+    p.sb=searchBlob(p);
   }
   recomputeMallFood();
 }
@@ -709,11 +724,11 @@ const hop=(b,i,j)=>{const a=b.s.indexOf(i),c=b.s.indexOf(j),d=Math.abs(a-c);retu
 const A={};const homeName=()=>H.k=='h'?HM[H.i][4]:kS([H.n,H.y]);
 function setHome(k,i,keep,org){const s=A[k][i];H={k,i,org:org??null,n:s[0],y:s[1],lat:s[2],lng:s[3]};
 let a=ST.map((t,j)=>[j,dist(H.lat,H.lng,t[2],t[3])]).sort((p,q)=>p[1]-q[1]);H.st=a.filter(x=>x[1]<=(k=='h'?1200:1000)||k=='s'&&x[0]==i);H.far=!H.st.length;H.from=H.far?a.slice(0,1):H.st;
-H.sp=nearSp(H.lat,H.lng,k=='h'?500:400);if(k=='b'&&!H.sp.some(x=>x[0]==i))H.sp.unshift([i,0]);
+H.sp=nearSp(H.lat,H.lng,k=='h'?650:550);if(k=='b'&&!H.sp.some(x=>x[0]==i))H.sp.unshift([i,0]);
 H.br=new Map();for(const[j,d]of H.st)for(const b of stLines[j])if(!SPECIAL.has(BR[b].l.id)&&!H.br.has(b))H.br.set(b,[j,d]);
-H.reach=new Map();const best=new Map();for(const[j]of H.sp)for(const r of spRoutes[j])if(!best.has(r)&&RT[r][3].indexOf(j)<RT[r][3].length-1)best.set(r,j);
-for(const[r,j]of best){const q=RT[r][3],o=q.indexOf(j);for(let n=o+1;n<q.length;n++)(H.reach.get(q[n])||H.reach.set(q[n],[]).get(q[n])).push([r,j,n-o])}
-H.dj=dijkstra(H.from);for(const p of PL)p.w=access(p);
+H.reach=new Map();const best=new Map();for(const[j,d]of H.sp)for(const r of spRoutes[j])if(!best.has(r)&&RT[r][3].indexOf(j)<RT[r][3].length-1)best.set(r,[j,d]);
+for(const[r,[j,fd]]of best){const q=RT[r][3],o=q.indexOf(j);for(let n=o+1;n<q.length;n++)(H.reach.get(q[n])||H.reach.set(q[n],[]).get(q[n])).push([r,j,n-o,fd])}
+H.dj=dijkstra(H.from);for(const p of PL){p.w=access(p);p.eta=calcEta(p)}
 if(!keep){V={t:'home'};lim=40}save();render();map.setView([H.lat,H.lng],V.t=='home'?(k=='h'?15:13.5):map.getZoom(),{animate:false})}
 
 function dijkstra(src){const N=ST.length,D=new Map(),P=new Map(),q=[];const push=(k,c,p)=>{if(!(D.get(k)<=c)){D.set(k,c);P.set(k,p);q.push([c,k])}};
@@ -725,14 +740,14 @@ for(const e of stLines[j])if(e!=b)push(e*N+j,c+xferCost(BR[e].l.id),k)}
 return{D,P,N}}
 function access(p){const w={walk:dist(H.lat,H.lng,p.lat,p.lng),bus:[],metro:null};
 for(const[j,d]of p.st)if(d<=1000)for(const b of stLines[j])if(H.br.has(b)){const[f,fd]=H.br.get(b),n=hop(BR[b],f,j);if(n&&(!w.metro||n+d/400<w.metro.n+w.metro.d/400))w.metro={b,f,fd,t:j,n,d}}
-const seen=new Map();for(const[j,d]of p.sp)for(const[r,f,n]of H.reach.get(j)||[]){const k=RT[r][0],o=seen.get(k);if(!o||n+d/300<o.n+o.d/300)seen.set(k,{r,f,t:j,n,d})}w.bus=[...seen.values()].sort((a,b)=>a.n+a.d/300-b.n-b.d/300);
+const seen=new Map();for(const[j,d]of p.sp)for(const[r,f,n,fd]of H.reach.get(j)||[]){const k=RT[r][0],o=seen.get(k),sc=estMinWalk(fd)+6+n*3+estMinWalk(d);if(!o||sc<o.sc)seen.set(k,{r,f,t:j,n,d,fd,sc})}w.bus=[...seen.values()].sort((a,b)=>a.sc-b.sc);
 w.t1=!!w.metro;if(!w.t1&&H.br.size)out:for(const[j,d]of p.st)if(d<=1000)for(const b of stLines[j]){if(SPECIAL.has(BR[b].l.id))continue;for(const h of H.br.keys())if(BR[b].s.some(x=>BR[h].s.includes(x))){w.t1=true;break out}}
 return w}
 function path(p){const{D,P,N}=H.dj;let b=null;for(const[j,d]of p.st)for(const e of stLines[j]){const k=e*N+j,c=D.get(k)+d/400;if(D.has(k)&&(!b||c<b.c))b={c,k,d,j}}if(!b)return null;const ks=[];for(let k=b.k;k!=null;k=P.get(k))ks.push(k);ks.reverse();const sg=[];for(const k of ks){const e=k/N|0,j=k%N,l=sg.at(-1);if(l&&l.b==e)l.s.push(j);else sg.push({b:e,s:[j]})}return{sg:sg.filter(s=>s.s.length>1),d:b.d,j:b.j,start:ks[0]%N}}
 
 // UI 헬퍼
 const sY=i=>`${esc(yk(ST[i]))} <span class="zh">${esc(ST[i][0])}</span>`,sN=i=>`${esc(kS(ST[i]))} <span class="zh">${esc(ST[i][0])}</span>`,bN=i=>`${esc(koS(SP[i]))} <span class="zh">${esc(SP[i][0])}</span>`;
-const SRC=`<details class="src"><summary>데이터 출처와 기준</summary><p>노선·정류장·기본 위치는 OpenStreetMap(ODbL)과 가오더 지도 노선도를 대조했고, 주요 명소·한식당 좌표는 OSM/단지 경계 기준으로 보정했습니다.</p><p><b>후기·출처 원칙</b>: 기계적으로 반복 생성한 후기 문구는 모두 제거했으며, 확인된 매체·유튜버 영상·공식 발표(미슐랭 2026 등)의 <b>실제 출처 링크</b>를 상세 화면에 표시합니다. 미확인 식당은 <b>영업 확인 필요</b> 또는 <b>업소록 확인</b> 뱃지로 구분합니다.</p><p><b>지도 모드</b>: 기본(오프라인 벡터), 일반(OpenStreetMap), 위성(Esri World Imagery).</p><p><b>다중뎬핑·방문 댓글</b>: 상세 화면의 <b>다중뎬핑</b> 버튼은 해당 상호명으로 상하이 다중뎬핑 검색 페이지를 엽니다(실시간 평점 자동 수집 없음). <b>방문 댓글</b>은 Supabase 공용 DB에 저장되어 모두에게 보이며, 작성 시 본인이 정한 개인 비밀번호(서버 bcrypt 암호화)로 본인 댓글만 삭제할 수 있습니다.</p><p><b>사용자 추가·구글 시트</b>: <b>+ 추가</b>로 등록한 장소 역시 작성자가 정한 개인 비밀번호로 본인 글만 삭제할 수 있으며, <b>시트·CSV</b> 설정·일괄 업로드는 관리자 비밀번호(서버 bcrypt 검증)로 보호됩니다.</p><p>거리·소요시간(약 N분)은 직선거리와 정거장 수 기반 추정치입니다. 찜·가봄·내 메모는 현재 브라우저에 저장됩니다.</p></details>`;
+const SRC=`<details class="src"><summary>데이터 출처와 기준</summary><p>노선·정류장·기본 위치는 OpenStreetMap(ODbL)과 가오더 지도 노선도를 대조했고, 주요 명소·한식당 좌표는 OSM/단지 경계 기준으로 보정했습니다.</p><p><b>후기·출처 원칙</b>: 기계적으로 반복 생성한 후기 문구는 모두 제거했으며, 확인된 매체·유튜버 영상·공식 발표(미슐랭 2026 등)의 <b>실제 출처 링크</b>를 상세 화면에 표시합니다. 미확인 식당은 <b>영업 확인 필요</b> 또는 <b>업소록 확인</b> 뱃지로 구분합니다.</p><p><b>지도 모드</b>: 기본(오프라인 벡터), 일반(OpenStreetMap), 위성(Esri World Imagery).</p><p><b>다중뎬핑·방문 댓글</b>: 상세 화면의 <b>다중뎬핑</b> 버튼은 해당 상호명으로 상하이 다중뎬핑 검색 페이지를 엽니다(실시간 평점 자동 수집 없음). <b>방문 댓글</b>과 <b>+ 추가</b>는 Supabase 공용 DB에 저장되며, 작성 시 본인이 정한 개인 비밀번호(서버 bcrypt 암호화)로 본인 글·댓글만 삭제할 수 있습니다.</p><p>거리·소요시간(약 N분)은 직선거리와 정거장 수 기반 추정치(대기·승하차 버퍼 포함)입니다. 찜·가봄·내 메모는 현재 브라우저에 저장됩니다.</p><button type="button" class="src-adm" data-a="syncview">관리자 설정</button></details>`;
 
 function thumbFor(p){
   if(p.tags.includes('kr'))return{bg:'#ffede4',c:'#e45e3e',ico:'food'};
@@ -850,13 +865,16 @@ const KO_HANJA_ALIAS=[
 const aliasFor=p=>{const z=(p.zh||'')+(p.mall||'');let o='';for(const[k,a]of KO_HANJA_ALIAS)if(z.includes(k))o+=a;return o};
 const hanInline=(p,cls='han')=>{const zb=brandKey(p);if(!zb||p.ko.toLowerCase().includes(zb.toLowerCase()))return'';return`<span class="${cls}">(${esc(zb)})</span>`};
 
+const isIndoor=p=>{if(p.c=='m'||p.mall||p.tags.includes('cafe'))return true;if(p.c=='s')return/박물관|미술관|수족관|아쿠아리움|실내|서점|키즈카페|전시|극장|천문관|과학기술관|전망대|서커스|백화점|타워/.test(p.ko+p.d+p.why+p.detail+p.feat.join(' '));return false};
+const isFree=p=>{if(p.c!='s')return false;const txt=p.hours+' '+p.price+' '+p.ko+' '+p.d+' '+p.why+' '+p.detail;if(/무료|입장 무료|입장료 없음/.test(txt))return true;if(/위안|RMB|유료|티켓|입장권|예약제/.test(txt))return false;return/거리|산책|와이탄|공원|고진|광장|보행|다리|해변|시장|창의원|부두|리버사이드|서안/.test(txt)};
 const scoped=p=>F.scope=='walk'?p.w.walk<=1500:F.scope=='direct'?p.w.walk<=800||p.w.metro||p.w.bus.length:F.scope=='one'?p.w.walk<=800||p.w.t1||p.w.bus.length:true;
-const rank=p=>Math.min(p.w.walk<=1500?p.w.walk/400:99,p.w.metro?p.w.metro.n+p.w.metro.d/400+1:99,p.w.bus.length?p.w.bus[0].n+p.w.bus[0].d/400+2:99,60+p.w.walk/1000);
+const rank=p=>(p.eta??999)+p.w.walk/20000;
 const searchBlob=p=>norm(p.ko+p.zh+p.d+p.by+p.why+p.detail+p.addr+p.yt_ch+p.menu.join('')+p.mall+p.feat.join('')+(AREA[p.area]||'')+p.tags.map(t=>TAG_LBL[t]||'').join('')+(p.tags.includes('cafe')?'디저트커피브런치':'')+aliasFor(p)+(p.m?'미슐랭'+M_LBL[p.m]:''));
 
 function placesHtml(){
   const q=norm(F.q);
-  const baseAll=PL.filter(p=>(!F.cur||p.cur)&&(!F.mich||!!p.m)&&(!F.fav||!!U.fav[p.key])&&(!F.tag||p.tags.includes(F.tag))&&scoped(p)&&(!q||(p.sb||searchBlob(p)).includes(q)));
+  const favSet=sharedFavKeys?new Set(sharedFavKeys):null;
+  const baseAll=PL.filter(p=>(!F.cur||p.cur)&&(!F.mich||!!p.m)&&(!F.fav||(favSet?favSet.has(p.key):!!U.fav[p.key]))&&(!F.tag||p.tags.includes(F.tag))&&(!F.u30||(p.eta!=null&&p.eta<=30))&&(!F.indoor||isIndoor(p))&&(!F.free||isFree(p))&&scoped(p)&&(!q||(p.sb||searchBlob(p)).includes(q)));
   const areaCnt={all:baseAll.length,pd:0,pw:0,pc:0,pn:0,sub:0};
   for(const p of baseAll)if(p.area in areaCnt)areaCnt[p.area]++;
   let b=F.area=='all'?baseAll:baseAll.filter(p=>p.area==F.area);
@@ -869,34 +887,39 @@ function placesHtml(){
   const n={m:0,f:0,s:0};for(const p of b)n[p.c]++;
   const a=b.filter(p=>F.c[p.c]).sort((x,y)=>(F.mich?((M_ORD[x.m]??9)-(M_ORD[y.m]??9)):0)||rank(x)-rank(y));
   a.forEach(p=>pin(p));
-  const hasExtra=F.area!='all'||F.tag||F.mich||F.fav||F.dedup||!F.cur||F.q||F.scope!='all'||!(F.c.m&&F.c.f&&F.c.s);
+  const hasExtra=F.area!='all'||F.tag||F.mich||F.fav||F.u30||F.indoor||F.free||F.dedup||!F.cur||F.q||F.scope!='all'||!(F.c.m&&F.c.f&&F.c.s);
+  const favBar=F.fav?(favSet?`<div class="fav-bar"><span>공유받은 찜 목록 <b>${a.length}</b>곳</span><span class="row"><button class="btn" style="min-height:30px;padding:0 10px;font-size:12px" data-a="importfav">내 찜에 저장</button><button class="btn g" style="min-height:30px;padding:0 10px;font-size:12px" data-a="clearshare">닫기</button></span></div>`:(a.length?`<div class="fav-bar"><span>찜한 장소 <b>${a.length}</b>곳</span><button class="btn g" style="min-height:30px;padding:0 10px;font-size:12px" data-a="sharefav">찜 목록 링크 복사</button></div>`:'')):'';
   return`<div class="pills" role="group" aria-label="이동 범위">
   ${[['all','전체'],['walk','도보 15분'],['direct','환승 없이'],['one','환승 1회']].map(o=>`<button class="pill" data-a="scopef" data-v="${o[0]}" aria-pressed="${F.scope==o[0]}">${o[1]}</button>`).join('')}
+  <button class="pill" data-a="tgl" data-t="u30" aria-pressed="${F.u30}">30분 이내</button>
 </div>
-<div class="pills" role="group" aria-label="세부 필터">
-  <button class="pill" data-a="tagf" data-tag="moms" aria-pressed="${F.tag=='moms'}">엄마모임</button>
-  <button class="pill" data-a="tgl" data-t="mich" aria-pressed="${F.mich}">★ 미슐랭</button>
+<div class="pills" role="group" aria-label="분류·테마 필터">
+  <button class="pill" data-a="catonly" data-c="f" aria-pressed="${F.c.f&&!F.c.m&&!F.c.s}">식당 ${n.f}</button>
   <button class="pill" data-a="catonly" data-c="m" aria-pressed="${F.c.m&&!F.c.f&&!F.c.s}">쇼핑 ${n.m}</button>
   <button class="pill" data-a="catonly" data-c="s" aria-pressed="${F.c.s&&!F.c.f&&!F.c.m}">명소 ${n.s}</button>
+  <button class="pill" data-a="tgl" data-t="indoor" aria-pressed="${F.indoor}">실내·비오는날</button>
+  <button class="pill" data-a="tgl" data-t="free" aria-pressed="${F.free}">무료 명소</button>
+  <button class="pill" data-a="tagf" data-tag="moms" aria-pressed="${F.tag=='moms'}">엄마모임</button>
+  <button class="pill" data-a="tgl" data-t="mich" aria-pressed="${F.mich}">★ 미슐랭</button>
   <button class="pill" data-a="tagf" data-tag="user" aria-pressed="${F.tag=='user'}">직접추가</button>
-  <button class="pill" data-a="tagf" data-tag="sheet" aria-pressed="${F.tag=='sheet'}">시트연동</button>
   <button class="pill" data-a="tgl" data-t="dedup" aria-pressed="${F.dedup}">체인 1곳만</button>
   ${hasExtra?'<button class="pill rst" data-a="resetf">초기화</button>':''}
 </div>
+${favBar}
 <div class="flt-row">
   <select id="area" aria-label="구역 선택">${Object.keys(AREA).map(k=>`<option value="${k}"${F.area==k?' selected':''}>${AREA[k]} (${areaCnt[k]})</option>`).join('')}</select>
   <label><input type="checkbox" id="cur"${F.cur?' checked':''}>추천만</label>
 </div>
-<div class="res-meta"><span>총 <b>${a.length}</b>곳${F.q?` · "${esc(F.q)}"`:''}</span><button class="mob-jump" data-a="jumpmap">지도 보기 ↑</button></div>
+<div class="res-meta"><span>총 <b>${a.length}</b>곳${F.q?` · "${esc(F.q)}"`:''} · 예상시간순(추정)</span><button class="mob-jump" data-a="jumpmap">지도 보기 ↑</button></div>
 <div id="plist">${a.length?a.slice(0,lim).map(p=>card(p,F.dedup&&p.c=='f'?(dupCount.get(brandKey(p))||1)-1:0)).join(''):'<p class="note" style="padding:24px 0;text-align:center">조건에 맞는 장소가 없어요. 범위를 넓히거나 초기화를 눌러 보세요.</p>'}${a.length>lim?`<button class="more" data-a="more">${a.length-lim}곳 더 보기</button>`:''}</div>`;
 }
 
 function wayShort(p){
   const w=p.w,em=estMin(p);
-  if(w.walk<=800)return`<span class="way">${ico('walk',14)}도보 ${em}분</span> <span class="way-sub">${mt(w.walk)}</span>`;
-  if(w.metro)return`<span class="way">${ico('train',14)}${esc(BR[w.metro.b].l.name)} ${w.metro.n}정거장</span> <span class="way-sub">약 ${em}분</span>`;
-  if(w.bus.length)return`<span class="way">${ico('train',14)}${esc(koR(RT[w.bus[0].r][0]))} ${w.bus[0].n}정거장</span> <span class="way-sub">약 ${em}분</span>`;
-  return`<span class="way-sub">${esc(yk(ST[p.st[0][0]]))}에서 ${mt(p.st[0][1])}${em!=null?' · 약 '+em+'분':''}</span>`;
+  if(w.walk<=1500&&em!=null&&em<=estMinWalk(w.walk))return`<span class="way">${ico('walk',14)}도보 약 ${em}분</span> <span class="way-sub">직선 ${mt(w.walk)}</span>`;
+  if(w.metro&&em!=null&&em==estMinMetro(w.metro))return`<span class="way">${ico('train',14)}${esc(BR[w.metro.b].l.name)} ${w.metro.n}정거장</span> <span class="way-sub">약 ${em}분</span>`;
+  if(w.bus.length&&em!=null&&em==estMinBus(w.bus[0]))return`<span class="way">${ico('train',14)}${esc(koR(RT[w.bus[0].r][0]))} ${w.bus[0].n}정거장</span> <span class="way-sub">약 ${em}분</span>`;
+  return`<span class="way-sub">${esc(yk(ST[p.st[0][0]]))} 직선 ${mt(p.st[0][1])}${em!=null?' · 약 '+em+'분 (추정)':''}</span>`;
 }
 function card(p,extraCnt){
   const th=thumbFor(p),isFav=!!U.fav[p.key],done=U.done[p.key]?'✓ ':'',memo=U.memo[p.key]||'';
@@ -986,25 +1009,27 @@ function vPlace(){
     if(uniqNear.length)mallSec+=`<h3>도보 300m 주변 맛집</h3>`+uniqNear.map(r=>`<button class="mcard" data-a="place" data-p="${r.i}"><div class="row">${mBadge(r.m)}<b>${esc(r.ko)}</b>${hanInline(r)}<span class="zh">${mt(dist(p.lat,p.lng,r.lat,r.lng))}</span></div><p>${esc(r.why||r.d)}</p></button>`).join('');
   }
 
-  if(w.walk<=1500)h+=`<div class="seg"><span class="b bus">도보</span><p>직선 ${mt(w.walk)} (약 ${estMinWalk(w.walk)}분)</p></div>`;
+  if(w.walk<=1500)h+=`<div class="seg"><span class="b bus">도보</span><p>직선 ${mt(w.walk)} (약 ${estMinWalk(w.walk)}분 추정)</p></div>`;
   const nearby=w.walk<=600,pa=nearby?null:path(p);
   if(pa&&pa.sg.length){
     for(const g of pa.sg){const q=g.s.map(i=>[ST[i][2],ST[i][3]]);hl(q,BR[g.b].l.c);pts.push(...q)}
-    const fd=H.from.find(x=>x[0]==pa.start)?.[1]||0,stopsSum=pa.sg.reduce((s,g)=>s+g.s.length-1,0);
-    const etaSub=estMinWalk(fd)+Math.round(stopsSum*2.3)+(pa.sg.length-1)*5+estMinWalk(pa.d);
+    const fd=H.from.find(x=>x[0]==pa.start)?.[1]||0;
+    const etaSub=estMinPath(pa);
     h+=`<h3>지하철로 ${pa.sg.length>1?`환승 ${pa.sg.length-1}회`:'환승 없음'} <span class="eta">약 ${etaSub}분</span></h3>`;
-    if(fd>30)h+=`<div class="seg"><span class="b bus">${fd>1000?'이동':'도보'}</span><p>${sY(pa.start)}까지 ${mt(fd)}</p></div>`;
+    if(fd>30)h+=`<div class="seg"><span class="b bus">${fd>1000?'이동':'도보'}</span><p>${sY(pa.start)}까지 직선 ${mt(fd)}</p></div>`;
     h+=pa.sg.map((g,gi)=>{const b=BR[g.b],a=b.s.indexOf(g.s[0]),n=b.s.indexOf(g.s[1]),end=b.ring?'':(n>a?b.s.at(-1):b.s[0]);const xferNote=gi>0&&OOS_XFER.has(ST[g.s[0]][0])?'<br><span class="warn">※ 출구 밖 환승</span>':'';const fareNote=b.l.id=='磁浮'?'<br><span class="warn">※ 별도 운임 편도 50위안</span>':b.l.id=='市域机场'?'<br><span class="warn">※ 시역공항선 별도 운임</span>':'';return`<div class="seg">${badge(b.l)}<p>${sN(g.s[0])} → ${sN(g.s.at(-1))}<br>${g.s.length-1}정거장${end===''?'':', '+esc(kS(ST[end]))+' 방면'}${xferNote}${fareNote}</p></div>`}).join('');
     h+=`<div class="seg"><span class="b bus">${pa.d>1500?'버스·택시':'도보'}</span><p>${sY(pa.j)}에서 직선 ${mt(pa.d)}</p></div>`;
   }
-  if(nearby);else if(w.bus.length)h+=`<h3>한 번에 가는 버스</h3>`+w.bus.slice(0,5).map(x=>`<div class="seg"><button data-a="bus" data-r="${x.r}">${bb(koR(RT[x.r][0]))}</button><p>${bN(x.f)} → ${bN(x.t)}<br>${x.n}정거장, 내려서 ${mt(x.d)} · 약 ${estMinBus(x)}분</p></div>`).join('');
-  else h+='<p class="note">집 근처에서 환승 없이 가는 버스는 자료에 없습니다.</p>';
+  if(nearby);else if(w.bus.length)h+=`<h3>한 번에 가는 버스</h3>`+w.bus.slice(0,5).map(x=>`<div class="seg"><button data-a="bus" data-r="${x.r}">${bb(koR(RT[x.r][0]))}</button><p>${bN(x.f)} → ${bN(x.t)}<br>${x.fd>30?`승차 도보 ${mt(x.fd)} · `:''}${x.n}정거장, 하차 직선 ${mt(x.d)} · 약 ${estMinBus(x)}분</p></div>`).join('');
+  else h+='<p class="note">출발지 근처에서 환승 없이 가는 버스는 자료에 없습니다.</p>';
 
-  const nm=encodeURIComponent(p.zh),isFav=!!U.fav[p.key],isDone=!!U.done[p.key],memo=U.memo[p.key]||'';
+  const nm=encodeURIComponent(p.zh),fnm=encodeURIComponent(homeName()),isFav=!!U.fav[p.key],isDone=!!U.done[p.key],memo=U.memo[p.key]||'';
+  const navUrl=`https://uri.amap.com/navigation?from=${H.lng},${H.lat},${fnm}&to=${p.lng},${p.lat},${nm}&mode=bus&coordinate=wgs84&callnative=1`;
   const myPin=sessionStorage.getItem('sh-my-pin')||'',savedAuthor=localStorage.getItem('sh-author')||'';
   const delHtml=p.isUser?`<div style="margin-top:12px"><button class="btn g" data-a="delopen" style="color:var(--acc)">이 장소 삭제</button><div id="del-box" class="del-box" hidden><small style="font-weight:700">작성 시 입력한 비밀번호를 입력하세요.</small><input id="del-pin" type="password" maxlength="20" autocomplete="off" placeholder="비밀번호 입력" value=""><div class="row"><button class="btn del" data-a="delconf" data-id="${esc(p.uid)}">삭제 확인</button><button class="btn g" data-a="delcancel">취소</button></div><div id="del-msg" class="af-msg err" hidden></div></div></div>`:'';
   const cmtHtml=`<section class="cmt-wrap" aria-label="방문 댓글"><h3>💬 방문 댓글 <span id="cmt-cnt" class="zh"></span></h3><div id="cmt-list" class="cmt-list"><p class="cmt-empty">댓글을 불러오는 중입니다...</p></div><div class="cmt-form"><div class="cmt-row"><input id="cmt-author" type="text" maxlength="40" placeholder="닉네임 (예: 민지엄마)" value="${esc(savedAuthor)}"><input id="cmt-pin" type="password" maxlength="20" autocomplete="off" placeholder="삭제용 비밀번호 (4자리 이상)" value="${esc(myPin)}"></div><textarea id="cmt-body" maxlength="500" placeholder="다녀오신 후기나 팁을 남겨주세요 (모두와 공유됩니다)"></textarea><small class="note" style="margin:0">작성 시 정한 비밀번호로 본인 댓글만 삭제할 수 있습니다.</small><div id="cmt-msg" class="af-msg" hidden></div><button type="button" class="btn sub" id="cmt-sub" data-a="cmtsub" data-k="${esc(p.key)}">댓글 남기기</button></div></section>`;
-  body.innerHTML=`${back}<h2 class="dt-h">${esc(p.ko)}${hanInline(p,'han-h')}</h2><p class="row" style="margin-top:4px"><span class="tg ar">${AREA_SHORT[p.area]||CAT[p.c]}</span>${p.tags.map(t=>TAG_LBL[t]?`<span class="tg${t=='yt'?' yt':t=='user'?' user':t=='sheet'?' sheet':''}">${TAG_LBL[t]}</span>`:'').join('')}${p.zh!==brandKey(p)?`<span class="zh" style="font-size:13px">${esc(p.zh)}</span>`:''}</p>${verBanner}${recHtml}<div class="row" style="margin:10px 0"><a class="btn" target="_blank" rel="noopener" href="https://uri.amap.com/marker?position=${p.lng},${p.lat}&name=${nm}&coordinate=wgs84&callnative=1">가오더 지도</a><a class="btn dp" target="_blank" rel="noopener" href="https://www.dianping.com/search/keyword/1/0_${nm}">다중뎬핑</a><button class="btn g" data-a="copy" data-t="${esc(p.zh)}">이름 복사</button><button class="btn ${isFav?'on-fav':'g'}" data-a="fav" data-k="${esc(p.key)}">${isFav?'♥ 찜됨':'♡ 찜'}</button><button class="btn ${isDone?'on-done':'g'}" data-a="done" data-k="${esc(p.key)}">${isDone?'✓ 가봄':'가봄'}</button></div><div class="memo-box"><input id="pmemo" type="text" data-k="${esc(p.key)}" value="${esc(memo)}" placeholder="내 메모 남기기 (브라우저 자동 저장)"><small id="pmemo-st">현재 기기에만 저장됩니다.</small></div>${delHtml}${cmtHtml}${mallSec}<h3>${esc(homeName())}에서 가는 길</h3>${h}`+SRC;
+  const actRow=`<div class="row" style="margin:10px 0"><a class="btn nav" target="_blank" rel="noopener" href="${navUrl}">가오더 길찾기</a><a class="btn" target="_blank" rel="noopener" href="https://uri.amap.com/marker?position=${p.lng},${p.lat}&name=${nm}&coordinate=wgs84&callnative=1">가오더 지도</a><a class="btn dp" target="_blank" rel="noopener" href="https://www.dianping.com/search/keyword/1/0_${nm}">다중뎬핑</a><button class="btn g" data-a="copy" data-t="${esc(p.zh)}">이름 복사</button><button class="btn ${isFav?'on-fav':'g'}" data-a="fav" data-k="${esc(p.key)}">${isFav?'♥ 찜됨':'♡ 찜'}</button><button class="btn ${isDone?'on-done':'g'}" data-a="done" data-k="${esc(p.key)}">${isDone?'✓ 가봄':'가봄'}</button></div>`;
+  body.innerHTML=`${back}<h2 class="dt-h">${esc(p.ko)}${hanInline(p,'han-h')}</h2><p class="row" style="margin-top:4px"><span class="tg ar">${AREA_SHORT[p.area]||CAT[p.c]}</span>${p.tags.map(t=>TAG_LBL[t]?`<span class="tg${t=='yt'?' yt':t=='user'?' user':t=='sheet'?' sheet':''}">${TAG_LBL[t]}</span>`:'').join('')}${p.zh!==brandKey(p)?`<span class="zh" style="font-size:13px">${esc(p.zh)}</span>`:''}</p>${verBanner}${actRow}<h3>${esc(homeName())}에서 가는 길</h3>${h}${recHtml}${mallSec}<div class="memo-box"><input id="pmemo" type="text" data-k="${esc(p.key)}" value="${esc(memo)}" placeholder="내 메모 남기기 (브라우저 자동 저장)"><small id="pmemo-st">현재 기기에만 저장됩니다.</small></div>${delHtml}${cmtHtml}`+SRC;
   map.fitBounds(L.latLngBounds(pts).pad(.14),{animate:false,maxZoom:15});
   if(commentCache.has(p.key))renderComments(p.key);
   loadPlaceComments(p.key);
@@ -1056,7 +1081,7 @@ async function submitComment(key){
   try{
     const res=await fetch(`${SB_URL}/rest/v1/rpc/add_place_comment`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_pin:pin,p_place_key:key,p_author:author||'익명',p_body:bodyTxt})});
     const txt=await res.text();
-    if(!res.ok)return setCmtMsg(txt.includes('INVALID_PIN_LENGTH')?'삭제용 비밀번호를 4~20자로 입력해 주세요.':'등록 실패: '+txt.slice(0,100),true);
+    if(!res.ok)return setCmtMsg(txt.includes('RATE_LIMITED')?'요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.':txt.includes('INVALID_PIN_LENGTH')?'삭제용 비밀번호를 4~20자로 입력해 주세요.':'등록 실패: '+txt.slice(0,100),true);
     sessionStorage.setItem('sh-my-pin',pin);
     const row=JSON.parse(txt);
     const prev=commentCache.get(key)||[];
@@ -1100,7 +1125,7 @@ function vAdd(){
   <div class="fld"><label for="af-pros">장점 (줄바꿈/쉼표 구분, 선택)</label><textarea id="af-pros" placeholder="예: 맵지 않고 순함&#10;유모차 편함"></textarea></div>
   <div class="fld"><label for="af-cons">유의할 점 (줄바꿈/쉼표 구분, 선택)</label><textarea id="af-cons" placeholder="예: 주말 저녁 대기 김"></textarea></div>
   <div class="fld"><label for="af-tip">방문 팁 (선택)</label><input id="af-tip" type="text" maxlength="300" placeholder="예: 11시 반 이전 도착 추천"></div>
-  <div class="fld"><label for="af-pin">삭제용 개인 비밀번호 * (4자리 이상)</label><input id="af-pin" type="password" maxlength="20" autocomplete="off" placeholder="본인이 정할 비밀번호 (예: 1234)" value="${esc(myPin)}"><small class="note" style="margin:3px 0 0;display:block">작성 시 정한 비밀번호로 본인 글만 삭제할 수 있습니다.</small></div>
+  <div class="fld"><label for="af-pin">삭제용 개인 비밀번호 * (4자리 이상)</label><input id="af-pin" type="password" maxlength="20" autocomplete="off" placeholder="본인이 기억할 비밀번호 (4~20자)" value="${esc(myPin)}"><small class="note" style="margin:3px 0 0;display:block">작성 시 정한 비밀번호로 본인 글만 삭제할 수 있습니다.</small></div>
   <div id="af-msg" class="af-msg" hidden></div>
   <button type="button" class="btn sub" id="af-sub" data-a="afsubmit">등록하기</button>
 </div>`+SRC;
@@ -1118,7 +1143,7 @@ async function submitAddPlace(){
   try{
     const res=await fetch(`${SB_URL}/rest/v1/rpc/add_user_place`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_pin:pin,p_cat:addCat,p_ko:koVal,p_zh:zhVal,p_lat:pickPt[0],p_lng:pickPt[1],p_area:$('af-area').value,p_tags:[...addTags],p_author:$('af-author').value.trim(),p_price:$('af-price').value.trim(),p_mall:$('af-mall').value,p_fl:$('af-fl').value.trim(),p_why:detail.slice(0,180),p_detail:detail,p_menu:splitList($('af-menu').value),p_pros:splitList($('af-pros').value),p_cons:splitList($('af-cons').value),p_tip:$('af-tip').value.trim()})});
     const txt=await res.text();
-    if(!res.ok)return setAfMsg(txt.includes('INVALID_PIN_LENGTH')?'삭제용 비밀번호를 4~20자로 입력해 주세요.':'등록 실패: '+txt.slice(0,120),true);
+    if(!res.ok)return setAfMsg(txt.includes('RATE_LIMITED')?'요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.':txt.includes('INVALID_PIN_LENGTH')?'삭제용 비밀번호를 4~20자로 입력해 주세요.':'등록 실패: '+txt.slice(0,120),true);
     sessionStorage.setItem('sh-my-pin',pin);
     const p=rowToPlace(JSON.parse(txt),PL.length);
     PL.push(p);recomputeMallFood();pickPt=null;clearPickMarker();addTags.clear();go({t:'place',p:p.i});
@@ -1137,13 +1162,29 @@ async function confirmDeletePlace(id){
 }
 
 function vSync(){
+  if(!adminUnlocked){
+    body.innerHTML=`${back}<h2 class="dt-h">관리자 설정</h2><p class="note">시트 연동·CSV 일괄 등록 화면은 관리자 비밀번호 확인 후에만 열립니다.</p>
+<div class="sy-card"><h3>관리자 인증</h3><input id="adm-pin" type="password" maxlength="20" autocomplete="off" placeholder="관리자 비밀번호 입력"><div id="adm-msg" class="af-msg" hidden></div><button type="button" class="btn sub" data-a="admlogin">잠금 해제</button></div>`+SRC;
+    return;
+  }
   const savedPin=sessionStorage.getItem('sh-admin-pin')||'';
   const stTxt=sheetStatus=='ok'?`연동 완료 · 시트 장소 ${sheetCount}곳 불러옴`:sheetStatus=='private'?'시트가 비공개 상태이거나 접근이 차단되었습니다. 구글 시트 [공유 → 링크가 있는 모든 사용자(뷰어)] 설정 후 다시 시도하세요.':sheetStatus=='empty'?'연동된 구글 시트 주소가 없습니다.':'연동 상태 확인 중...';
   const stCls=sheetStatus=='ok'?'ok':sheetStatus=='private'?'warn':'';
-  body.innerHTML=`${back}<h2 class="dt-h">시트 연동 · CSV 관리</h2><p class="note">구글 시트나 엑셀(CSV)로 여러 장소를 한꺼번에 업데이트할 수 있습니다.</p>
-<div class="sy-card"><h3>1. 구글 시트 자동 연동</h3><div class="sy-st ${stCls}">${esc(stTxt)}</div><input id="sy-url" type="text" placeholder="구글 시트 주소 또는 CSV URL" value="${esc(sheetUrl)}"><input id="sy-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="설정 저장 시 관리자 비밀번호" value="${esc(savedPin)}"><div class="row"><button class="btn" data-a="sysave">연동 저장</button><button class="btn g" data-a="syreload">지금 불러오기</button></div><div id="sy-msg" class="af-msg" hidden></div><p class="note" style="margin:0">구글 시트 우측 상단 <b>공유 → 일반 액세스 → 링크가 있는 모든 사용자(뷰어)</b> 설정 시 자동 반영됩니다.</p></div>
-<div class="sy-card"><h3>2. CSV 일괄 업로드 · 내보내기</h3><div class="row"><button class="btn g" data-a="csvtpl">CSV 템플릿 받기</button><button class="btn g" data-a="csvexp">직접추가 백업(CSV)</button></div><input id="sy-file" type="file" accept=".csv,text/csv"><div id="sy-prev" class="note" style="margin:0">UTF-8 CSV 파일을 선택하세요(최대 200곳).</div><input id="sy-bpin" type="password" inputmode="numeric" autocomplete="off" placeholder="일괄 등록 시 관리자 비밀번호" value="${esc(savedPin)}"><button class="btn sub" data-a="csvup">CSV 일괄 등록하기</button><div id="sy-bmsg" class="af-msg" hidden></div></div>
+  body.innerHTML=`${back}<div class="sec-hd"><h2 class="dt-h">관리자 · 시트/CSV</h2><button type="button" class="btn g" style="min-height:32px;padding:0 10px;font-size:12px" data-a="admlogout">잠그기</button></div><p class="note">구글 시트나 엑셀(CSV)로 여러 장소를 한꺼번에 업데이트할 수 있습니다.</p>
+<div class="sy-card"><h3>1. 구글 시트 자동 연동</h3><div class="sy-st ${stCls}">${esc(stTxt)}</div><input id="sy-url" type="text" placeholder="구글 시트 주소 또는 CSV URL" value="${esc(sheetUrl)}"><input id="sy-pin" type="password" maxlength="20" autocomplete="off" placeholder="설정 저장 시 관리자 비밀번호" value="${esc(savedPin)}"><div class="row"><button class="btn" data-a="sysave">연동 저장</button><button class="btn g" data-a="syreload">지금 불러오기</button></div><div id="sy-msg" class="af-msg" hidden></div><p class="note" style="margin:0">구글 시트 우측 상단 <b>공유 → 일반 액세스 → 링크가 있는 모든 사용자(뷰어)</b> 설정 시 자동 반영됩니다.</p></div>
+<div class="sy-card"><h3>2. CSV 일괄 업로드 · 내보내기</h3><div class="row"><button class="btn g" data-a="csvtpl">CSV 템플릿 받기</button><button class="btn g" data-a="csvexp">직접추가 백업(CSV)</button></div><input id="sy-file" type="file" accept=".csv,text/csv"><div id="sy-prev" class="note" style="margin:0">UTF-8 CSV 파일을 선택하세요(최대 200곳).</div><input id="sy-bpin" type="password" maxlength="20" autocomplete="off" placeholder="일괄 등록 시 관리자 비밀번호" value="${esc(savedPin)}"><button class="btn sub" data-a="csvup">CSV 일괄 등록하기</button><div id="sy-bmsg" class="af-msg" hidden></div></div>
 <div class="sy-card"><h3>3. Supabase 웹 엑셀 편집</h3><p class="note" style="margin:0">관리자는 Supabase Table Editor에서 엑셀처럼 추가·수정·CSV 가져오기를 할 수 있습니다.</p><a class="btn g" target="_blank" rel="noopener" href="${SB_EDITOR_URL}">Supabase Table Editor 열기 ↗</a></div>`+SRC;
+}
+async function loginAdmin(){
+  const pin=($('adm-pin')?.value||'').trim(),m=$('adm-msg'),show=(t,e)=>{if(m){m.hidden=false;m.className='af-msg '+(e?'err':'ok');m.textContent=t}};
+  if(!pin)return show('관리자 비밀번호를 입력해 주세요.',true);
+  try{
+    const res=await fetch(`${SB_URL}/rest/v1/rpc/verify_admin_pin`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_pin:pin})});
+    if(!res.ok)return show('인증 요청에 실패했습니다.',true);
+    const ok=await res.json();
+    if(!ok)return show('관리자 비밀번호가 올바르지 않습니다.',true);
+    adminUnlocked=true;sessionStorage.setItem('sh-admin-pin',pin);vSync();
+  }catch{show('네트워크 오류가 발생했습니다.',true)}
 }
 function downloadCsv(filename,rows){
   const escC=v=>{const s=String(v??'');return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
@@ -1224,7 +1265,12 @@ document.addEventListener('click',e=>{
     catonly(){const only=F.c[d.c]&&Object.keys(CAT).every(k=>k==d.c||!F.c[k]);F.c=only?{m:1,f:1,s:1}:{m:d.c=='m'?1:0,f:d.c=='f'?1:0,s:d.c=='s'?1:0};lim=40;save();render();scrollToList()},
     tgl(){F[d.t]=!F[d.t];lim=40;save();render();scrollToList()},
     tagf(){F.tag=F.tag==d.tag?'':d.tag;if(F.tag=='yt'||F.tag=='user'||F.tag=='sheet')F.scope='all';lim=40;save();render();scrollToList()},
-    resetf(){F={c:{m:1,f:1,s:1},scope:'all',area:'all',tag:'',cur:true,mich:false,dedup:false,fav:false,q:''};$('q').value='';lim=40;save();render()},
+    resetf(){F={c:{m:1,f:1,s:1},scope:'all',area:'all',tag:'',cur:true,mich:false,dedup:false,fav:false,u30:false,indoor:false,free:false,q:''};sharedFavKeys=null;$('q').value='';lim=40;save();render()},
+    sharefav(){const ks=Object.keys(U.fav).filter(k=>U.fav[k]).slice(0,50);const url=location.origin+location.pathname+'#fav='+encodeURIComponent(ks.join(','));navigator.clipboard.writeText(url).then(()=>t.textContent='링크 복사됨',()=>prompt('아래 링크를 복사하세요',url))},
+    importfav(){if(sharedFavKeys){sharedFavKeys.forEach(k=>U.fav[k]=1);saveU();sharedFavKeys=null;history.replaceState(null,'',location.pathname+location.search);render()}},
+    clearshare(){sharedFavKeys=null;F.fav=false;history.replaceState(null,'',location.pathname+location.search);render()},
+    admlogin(){loginAdmin()},
+    admlogout(){adminUnlocked=false;sessionStorage.removeItem('sh-admin-pin');vSync()},
     jumpmap(){$('mapw').scrollIntoView({behavior:'smooth',block:'center'})},
     mapm(){setMapMode(d.m)},
     zin(){map.zoomIn()},zout(){map.zoomOut()},zhome(){if(H)map.setView([H.lat,H.lng],H.k=='h'?15:13.5)},
@@ -1316,9 +1362,11 @@ matchMedia('(prefers-color-scheme:dark)').addEventListener('change',retheme);
   else{[a,b,c,d,e,f]=await Promise.all(['metro.json','stops.json','routes.json','places.json','basemap.json','homes.json'].map(load))}
   ST=a[0].stations;LN=a[0].lines;SP=b;RT=c;PL=d;HM=f;Object.assign(A,{s:ST,b:SP,h:HM});BM=e.map(x=>[x[0],x[1],dec(x[2])]);prep();drawBase();
   let s={};try{s=JSON.parse(localStorage.getItem('sh-transit'))||{}}catch{}
-  if(s.tab)tab=s.tab;if(s.c)F.c=s.c;if(s.v>=2){if(s.scope)F.scope=s.scope;if(s.area)F.area=s.area;if('dedup'in s)F.dedup=s.dedup}if('tag'in s)F.tag=s.tag;if('cur'in s)F.cur=s.cur;if('mich'in s)F.mich=s.mich;if('fav'in s)F.fav=s.fav;if(s.mapMode&&['vec','std','sat'].includes(s.mapMode))setMapMode(s.mapMode);
+  if(s.tab)tab=s.tab;if(s.c)F.c=s.c;if(s.v>=2){if(s.scope)F.scope=s.scope;if(s.area)F.area=s.area;if('dedup'in s)F.dedup=s.dedup}if(s.v>=3){if('u30'in s)F.u30=s.u30;if('indoor'in s)F.indoor=s.indoor;if('free'in s)F.free=s.free}if('tag'in s)F.tag=s.tag;if('cur'in s)F.cur=s.cur;if('mich'in s)F.mich=s.mich;if('fav'in s)F.fav=s.fav;if(s.mapMode&&['vec','std','sat'].includes(s.mapMode))setMapMode(s.mapMode);
+  if(location.hash.startsWith('#fav=')){try{const ks=decodeURIComponent(location.hash.slice(5)).split(',').filter(Boolean);if(ks.length){sharedFavKeys=ks;F.fav=true;F.area='all';F.scope='all';F.tag='';tab='places'}}catch{}}
   let k='s',i=-1;if(s.k){k=A[s.k[0]]?s.k[0]:'s';let m=600;A[k].forEach((x,j)=>{if(x[0]==s.k[1]){const dd=dist(x[2],x[3],s.k[2],s.k[3]);if(dd<m){m=dd;i=j}}})}
-  const demo=i<0;if(demo){k='s';i=ST.findIndex(x=>x[0]=='静安寺')}setHome(k,i);if(demo){H.demo=1;try{localStorage.removeItem('sh-transit')}catch{}render()}
+  const demo=i<0;if(demo){k='s';i=ST.findIndex(x=>x[0]=='伊犁路')}setHome(k,i);if(demo){H.demo=1;try{localStorage.removeItem('sh-transit')}catch{}render()}
+  if(location.hash=='#admin')go({t:'sync'});
   loadUserPlaces();loadSheetPlaces();loadCommentCounts();
   try{if(!localStorage.getItem('sh-notice-v1'))openNoticeDlg()}catch{}
 }catch(x){console.error(x);body.innerHTML='<p class="note">노선 데이터를 불러오지 못했습니다. data/bundle.js 파일이 같은 폴더에 있는지 확인해 주세요.</p>'}})();
