@@ -448,11 +448,11 @@ let ST,LN,SP,RT,PL,HM,BR=[],stLines=[],spRoutes=[],idx=[],H=null,V={t:'home'},ta
 let pickM=null,pickPt=null,addCat='f',addTags=new Set();
 let sheetUrl='',sheetStatus='loading',sheetCount=0,csvParsed=[];
 let commentCnt=new Map(),commentCache=new Map();
-let F={c:{m:1,f:1,s:1},scope:'direct',area:'all',tag:'',cur:true,mich:false,dedup:true,fav:false,q:''};
+let F={c:{m:1,f:1,s:1},scope:'all',area:'all',tag:'',cur:true,mich:false,dedup:false,fav:false,q:''};
 let U={fav:{},done:{},memo:{}};
 try{const u=JSON.parse(localStorage.getItem('sh-transit-user'));if(u)U={fav:u.fav||{},done:u.done||{},memo:u.memo||{}}}catch{}
 const saveU=()=>{try{localStorage.setItem('sh-transit-user',JSON.stringify(U))}catch{}};
-const save=()=>{try{localStorage.setItem('sh-transit',JSON.stringify({k:H&&(H.org!=null?['h',HM[H.org][0],HM[H.org][2],HM[H.org][3]]:[H.k,H.n,H.lat,H.lng]),tab,c:F.c,scope:F.scope,area:F.area,tag:F.tag,cur:F.cur,mich:F.mich,dedup:F.dedup,fav:F.fav,mapMode}))}catch{}};
+const save=()=>{try{localStorage.setItem('sh-transit',JSON.stringify({v:2,k:H&&(H.org!=null?['h',HM[H.org][0],HM[H.org][2],HM[H.org][3]]:[H.k,H.n,H.lat,H.lng]),tab,c:F.c,scope:F.scope,area:F.area,tag:F.tag,cur:F.cur,mich:F.mich,dedup:F.dedup,fav:F.fav,mapMode}))}catch{}};
 const badge=(l)=>{const c=l.c,n=parseInt(c.slice(1),16),y=.299*(n>>16)+.587*(n>>8&255)+.114*(n&255);return`<span class="b" style="background:${c};color:${y>140?'#10201f':'#fff'}">${esc(l.name)}</span>`};
 const bb=r=>`<span class="b bus">${esc(r)}</span>`;
 const koS=s=>kS(s),koR=r=>r.replace(/路$/,'번').replace(/线$/,'선').replace('路区间','번 구간').replace('区间',' 구간').replace('夜宵','심야').replace('专线','전용선');
@@ -676,7 +676,7 @@ function prep(){
   HM.forEach((h,i)=>idx.push({k:'h',i,zh:h[0],a:[norm(h[0]),norm(h[1]),norm(ko(h[1])),norm(h[4]),...h[7].map(norm)],g:h[5]<3?[norm(PH[h[5]]),norm('고북'+h[5]+'기'),norm('古北'+(h[5]==1?'一期':'二期'))]:[],w:0}));
   const grid={};SP.forEach((s,i)=>(grid[(s[2]*150|0)+','+(s[3]*130|0)]??=[]).push(i));
   nearSp=(y,x,m)=>{const o=[],a=y*150|0,b=x*130|0;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const k of grid[(a+i)+','+(b+j)]||[]){const d=dist(y,x,SP[k][2],SP[k][3]);if(d<=m)o.push([k,d])}return o.sort((p,q)=>p[1]-q[1])};
-  PL=PL.map((p,i)=>{const raw=!!p[6],meta=(p[7]&&typeof p[7]=='object')?p[7]:{};const o={i,c:p[0],zh:p[1],ko:raw?ko(p[2]):p[2],lat:p[3],lng:p[4],d:p[5]||'',cur:!raw,m:meta.m||'',by:meta.by||'',why:meta.why||'',menu:meta.menu||[],mall:meta.mall||'',fl:meta.fl||'',price:meta.price||'',feat:meta.feat||[],area:meta.area||'',tags:meta.tags||[],detail:meta.detail||'',pros:Array.isArray(meta.pros)?meta.pros:[],cons:Array.isArray(meta.cons)?meta.cons:[],tip:meta.tip||'',sources:Array.isArray(meta.sources)?meta.sources:[],yt_ch:meta.yt_ch||'',hours:meta.hours||'',addr:meta.addr||'',ver:meta.ver||'',multi:meta.multi||0};o.key=placeKey(o);return o});
+  PL=PL.map((p,i)=>{const raw=!!p[6],meta=(p[7]&&typeof p[7]=='object')?p[7]:{};const o={i,c:p[0],zh:p[1],ko:raw?ko(p[2]):p[2],lat:p[3],lng:p[4],d:p[5]||'',cur:!raw,m:meta.m||'',by:meta.by||'',why:meta.why||'',menu:meta.menu||[],mall:meta.mall||'',fl:meta.fl||'',price:meta.price||'',feat:meta.feat||[],area:meta.area||classifyAreaJS(p[3],p[4]),tags:meta.tags||[],detail:meta.detail||'',pros:Array.isArray(meta.pros)?meta.pros:[],cons:Array.isArray(meta.cons)?meta.cons:[],tip:meta.tip||'',sources:Array.isArray(meta.sources)?meta.sources:[],yt_ch:meta.yt_ch||'',hours:meta.hours||'',addr:meta.addr||'',ver:meta.ver||'',multi:meta.multi||0};o.key=placeKey(o);return o});
   for(const p of PL){
     p.st=ST.map((s,i)=>[i,dist(p.lat,p.lng,s[2],s[3])]).sort((a,b)=>a[1]-b[1]).slice(0,5).filter((x,j)=>!j||x[1]<1500);
     p.sp=nearSp(p.lat,p.lng,500);
@@ -759,7 +759,7 @@ function listTitle(){
   if(F.tag=='moms')return`엄마들 모임`;
   if(F.tag=='user')return`직접 추가한 곳`;
   if(F.tag=='sheet')return`시트 연동 장소`;
-  return`주변 추천`;
+  return F.scope=='all'&&F.area=='all'?`상하이 전체 추천`:`주변 추천`;
 }
 function vHome(){
   const lines=[...H.br.keys()],byL=new Map();for(const b of lines){const l=BR[b].l;if(!byL.has(l))byL.set(l,H.br.get(b))}
@@ -813,8 +813,8 @@ function placesHtml(){
   }
   const n={m:0,f:0,s:0};for(const p of b)n[p.c]++;
   const a=b.filter(p=>F.c[p.c]).sort((x,y)=>(F.mich?((M_ORD[x.m]??9)-(M_ORD[y.m]??9)):0)||rank(x)-rank(y));
-  a.slice(0,150).forEach(p=>pin(p));
-  const hasExtra=F.area!='all'||F.tag||F.mich||F.fav||!F.dedup||!F.cur||F.q||F.scope!='direct'||!(F.c.m&&F.c.f&&F.c.s);
+  a.forEach(p=>pin(p));
+  const hasExtra=F.area!='all'||F.tag||F.mich||F.fav||F.dedup||!F.cur||F.q||F.scope!='all'||!(F.c.m&&F.c.f&&F.c.s);
   return`<div class="pills" role="group" aria-label="이동 범위">
   ${[['all','전체'],['walk','도보 15분'],['direct','환승 없이'],['one','환승 1회']].map(o=>`<button class="pill" data-a="scopef" data-v="${o[0]}" aria-pressed="${F.scope==o[0]}">${o[1]}</button>`).join('')}
 </div>
@@ -1133,8 +1133,8 @@ document.addEventListener('click',e=>{
     hdrfav(){tab='places';F.fav=!F.fav;if(F.fav){F.area='all';F.tag='';F.mich=false;F.scope='all';F.c={m:1,f:1,s:1}}lim=40;V={t:'home'};save();render();scrollToList()},
     icat(){
       tab='places';F.mich=false;F.fav=false;F.c={m:1,f:1,s:1};F.q='';lim=40;V={t:'home'};
-      if(d.id=='pd'){const off=F.area=='pd'&&!F.tag;F.area=off?'all':'pd';F.tag='';F.scope=off?'direct':'all';if(!off)map.setView([31.215,121.54],12,{animate:false})}
-      else{const off=F.tag==d.id;F.tag=off?'':d.id;F.area='all';F.scope=off?'direct':(d.id=='yt'?'all':'one')}
+      if(d.id=='pd'){const off=F.area=='pd'&&!F.tag;F.area=off?'all':'pd';F.tag='';F.scope='all';if(!off)map.setView([31.215,121.54],12,{animate:false})}
+      else{const off=F.tag==d.id;F.tag=off?'':d.id;F.area='all';F.scope='all'}
       save();render();scrollToList();
     },
     hh(){H.demo=0;setHome('h',+d.i)},
@@ -1146,11 +1146,11 @@ document.addEventListener('click',e=>{
     hs(){setHome('s',+d.i,0,d.org?(H.k=='h'?H.i:H.org):null)},
     hb(){setHome('b',+d.i,0,d.org?(H.k=='h'?H.i:H.org):null)},
     place(){go({t:'place',p:+d.p})},
-    scopef(){F.scope=d.v;lim=40;save();render();scrollToList()},
+    scopef(){F.scope=d.v;if(d.v=='all')F.area='all';lim=40;save();render();scrollToList()},
     catonly(){const only=F.c[d.c]&&Object.keys(CAT).every(k=>k==d.c||!F.c[k]);F.c=only?{m:1,f:1,s:1}:{m:d.c=='m'?1:0,f:d.c=='f'?1:0,s:d.c=='s'?1:0};lim=40;save();render();scrollToList()},
     tgl(){F[d.t]=!F[d.t];lim=40;save();render();scrollToList()},
     tagf(){F.tag=F.tag==d.tag?'':d.tag;if(F.tag=='yt'||F.tag=='user'||F.tag=='sheet')F.scope='all';lim=40;save();render();scrollToList()},
-    resetf(){F={c:{m:1,f:1,s:1},scope:'direct',area:'all',tag:'',cur:true,mich:false,dedup:true,fav:false,q:''};$('q').value='';lim=40;save();render()},
+    resetf(){F={c:{m:1,f:1,s:1},scope:'all',area:'all',tag:'',cur:true,mich:false,dedup:false,fav:false,q:''};$('q').value='';lim=40;save();render()},
     jumpmap(){$('mapw').scrollIntoView({behavior:'smooth',block:'center'})},
     mapm(){setMapMode(d.m)},
     zin(){map.zoomIn()},zout(){map.zoomOut()},zhome(){if(H)map.setView([H.lat,H.lng],H.k=='h'?15:13.5)},
@@ -1180,7 +1180,7 @@ document.addEventListener('click',e=>{
   })[d.a]?.();
 });
 document.addEventListener('change',e=>{
-  if(e.target.id=='area')F.area=e.target.value;
+  if(e.target.id=='area'){F.area=e.target.value;if(F.area=='all'||F.area=='pd'||F.area=='sub')F.scope='all'}
   else if(e.target.id=='cur')F.cur=e.target.checked;
   else if(e.target.id=='af-mall'){
     const opt=e.target.selectedOptions[0];
@@ -1242,7 +1242,7 @@ matchMedia('(prefers-color-scheme:dark)').addEventListener('change',retheme);
   else{[a,b,c,d,e,f]=await Promise.all(['metro.json','stops.json','routes.json','places.json','basemap.json','homes.json'].map(load))}
   ST=a[0].stations;LN=a[0].lines;SP=b;RT=c;PL=d;HM=f;Object.assign(A,{s:ST,b:SP,h:HM});BM=e.map(x=>[x[0],x[1],dec(x[2])]);prep();drawBase();
   let s={};try{s=JSON.parse(localStorage.getItem('sh-transit'))||{}}catch{}
-  if(s.tab)tab=s.tab;if(s.c)F.c=s.c;if(s.scope)F.scope=s.scope;if(s.area)F.area=s.area;if('tag'in s)F.tag=s.tag;if('cur'in s)F.cur=s.cur;if('mich'in s)F.mich=s.mich;if('dedup'in s)F.dedup=s.dedup;if('fav'in s)F.fav=s.fav;if(s.mapMode&&['vec','std','sat'].includes(s.mapMode))setMapMode(s.mapMode);
+  if(s.tab)tab=s.tab;if(s.c)F.c=s.c;if(s.v>=2){if(s.scope)F.scope=s.scope;if(s.area)F.area=s.area;if('dedup'in s)F.dedup=s.dedup}if('tag'in s)F.tag=s.tag;if('cur'in s)F.cur=s.cur;if('mich'in s)F.mich=s.mich;if('fav'in s)F.fav=s.fav;if(s.mapMode&&['vec','std','sat'].includes(s.mapMode))setMapMode(s.mapMode);
   let k='s',i=-1;if(s.k){k=A[s.k[0]]?s.k[0]:'s';let m=600;A[k].forEach((x,j)=>{if(x[0]==s.k[1]){const dd=dist(x[2],x[3],s.k[2],s.k[3]);if(dd<m){m=dd;i=j}}})}
   const demo=i<0;if(demo){k='s';i=ST.findIndex(x=>x[0]=='静安寺')}setHome(k,i);if(demo){H.demo=1;try{localStorage.removeItem('sh-transit')}catch{}render()}
   loadUserPlaces();loadSheetPlaces();loadCommentCounts();
