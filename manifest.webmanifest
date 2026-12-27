@@ -1,0 +1,29 @@
+{
+  "name": "상하이 동네 노선도",
+  "short_name": "상하이 노선도",
+  "description": "상하이 대중교통·쇼핑몰·맛집·미슐랭·유튜버 추천 명소 지도",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b4f4a",
+  "theme_color": "#0b4f4a",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

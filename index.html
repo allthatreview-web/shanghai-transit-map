@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>상하이 동네 노선도</title>
+<meta name="theme-color" content="#0b4f4a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="상하이 노선도">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="상하이 지하철과 버스 정류장을 고르면 지나가는 노선, 정차역, 갈 수 있는 쇼핑몰·맛집·미슐랭·관광명소를 지도와 목록으로 보여 주는 대시보드. 구베이 1기·2기 아파트 단지 43곳, 쇼핑몰 내부 추천 맛집, 추천 근거·추천 메뉴·선정 출처, 찜·가봄 관리 기능 포함.">
 <link rel="stylesheet" href="lib/leaflet.min.css">
 <style>
@@ -27,9 +33,10 @@ a{color:inherit}
 #app{display:grid;grid-template-columns:440px minmax(0,1fr);height:100%}
 #side{display:flex;flex-direction:column;height:100%;overflow:hidden;border-inline-end:1px solid var(--line)}
 header{background:var(--head);color:var(--headink);padding:16px 20px 14px;position:relative;z-index:5}
-h1{font-size:24px;line-height:1.15;font-weight:700;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-h1 small{font-size:12px;font-weight:500;opacity:.78}
-.add-btn{flex:none;height:34px;padding:0 11px;border-radius:17px;background:#ffffff2e;color:#fff;font-size:13px;font-weight:700;white-space:nowrap;border:1px solid #ffffff44}
+h1{font-size:21px;line-height:1.15;font-weight:700;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+h1 small{font-size:11px;font-weight:500;opacity:.78}
+.hd-btns{display:flex;gap:5px;flex:none}
+.add-btn{flex:none;height:32px;padding:0 9px;border-radius:16px;background:#ffffff2e;color:#fff;font-size:12px;font-weight:700;white-space:nowrap;border:1px solid #ffffff44}
 .add-btn:hover{background:#ffffff4a}
 .qwrap{position:relative}
 #q{width:100%;height:46px;border:0;border-radius:8px;padding:0 14px;background:#fff;color:#10201f;font-size:15px}
@@ -176,6 +183,15 @@ h3{font-size:15px;margin:18px 0 8px}
 .tgl[data-tag=yt][aria-pressed=true]{background:#c92a2a;border-color:#c92a2a;color:#fff}
 .tgl[data-tag=user][aria-pressed=true]{background:#0b7285;border-color:#0b7285;color:#fff}
 .tg.user{background:light-dark(#e3f5f8,#113038);color:light-dark(#0b6374,#7ed8eb)}
+.tgl[data-tag=sheet][aria-pressed=true]{background:#1b7a43;border-color:#1b7a43;color:#fff}
+.tg.sheet{background:light-dark(#e6f6ec,#122f1f);color:light-dark(#1b6b3a,#7be0a2)}
+.sy-card{padding:12px 14px;border-radius:10px;background:var(--soft);border:1px solid var(--line);display:grid;gap:8px;margin-top:12px}
+.sy-card h3{margin:0;font-size:15px}
+.sy-st{font-size:12px;font-weight:600;padding:6px 9px;border-radius:6px;background:var(--bg);border:1px solid var(--line)}
+.sy-st.ok{color:light-dark(#1b6b3a,#7be0a2);border-color:light-dark(#b7e2c7,#214f34)}
+.sy-st.warn{color:light-dark(#a84300,#ffab70);border-color:light-dark(#f2d2bc,#593622)}
+.sy-card input[type=text],.sy-card input[type=password],.sy-card input[type=file]{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px 10px;font:inherit;font-size:13px}
+.sy-card .row{gap:6px}
 .tgl.rst{color:var(--acc);border-color:var(--acc);background:transparent}
 .pick-msg{position:absolute;top:58px;left:12px;z-index:1000;background:#0b4f4af0;color:#fff;font-size:13px;font-weight:600;padding:7px 12px;border-radius:8px;box-shadow:0 4px 12px #0003;pointer-events:none}
 .aform{display:grid;gap:10px;margin-top:10px}
@@ -206,7 +222,7 @@ h3{font-size:15px;margin:18px 0 8px}
 <div id="app">
 <div id="side">
 <header>
-<h1><span>상하이 동네 노선도 <small>v5</small></span><button class="add-btn" data-a="addform">+ 장소 추가</button></h1>
+<h1><span>상하이 동네 노선도 <small>v6</small></span><span class="hd-btns"><button class="add-btn" data-a="syncview">📊 시트·CSV</button><button class="add-btn" data-a="addform">+ 추가</button></span></h1>
 <div class="qwrap">
 <input id="q" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug" aria-label="집 근처 정류장이나 구베이 단지 검색" placeholder="정류장·구베이 단지: 징안쓰, 루자쭈이, 静安寺">
 <div id="sug" role="listbox" hidden></div>
@@ -237,7 +253,8 @@ const AREA={all:'상하이 전 구역',pd:'푸둥',pw:'푸시 서부·구베이'
 const AREA_SHORT={pd:'푸둥',pw:'푸시 서부',pc:'푸시 도심',pn:'푸시 북부',sub:'외곽'};
 const SB_URL='https://zdfqxzwnsqmwgurkstkc.supabase.co';
 const SB_KEY='sb_publishable_Gn3-yrnyej05lPtJBu4m8Q_PmSV4z5I';
-const TAG_LBL={kids:'아이와',moms:'엄마모임',kr:'한식',cafe:'카페·디저트',yt:'유튜버추천',user:'직접추가'};
+const SB_EDITOR_URL='https://supabase.com/dashboard/project/zdfqxzwnsqmwgurkstkc/editor';
+const TAG_LBL={kids:'아이와',moms:'엄마모임',kr:'한식',cafe:'카페·디저트',yt:'유튜버추천',user:'직접추가',sheet:'시트연동'};
 const SPECIAL=new Set(['磁浮','市域机场']);
 const OOS_XFER=new Set(['上海火车站','南京西路','龙华','一大会址·新天地','虹桥2号航站楼','浦东1号2号航站楼','龙阳路']);
 const M_ORD={'3':0,'2':1,'1':2,'bib':3,'sel':4};
@@ -265,6 +282,7 @@ const PRE=[['구베이 단지','*'],['한인타운','龙柏新村'],['징안쓰'
 
 let ST,LN,SP,RT,PL,HM,BR=[],stLines=[],spRoutes=[],idx=[],H=null,V={t:'home'},tab='lines',lim=40,mapMode='vec';
 let pickM=null,pickPt=null,addCat='f',addTags=new Set();
+let sheetUrl='',sheetStatus='loading',sheetCount=0,csvParsed=[];
 let F={c:{m:1,f:1,s:1},scope:'direct',area:'all',tag:'',cur:true,mich:false,dedup:true,fav:false,q:''};
 let U={fav:{},done:{},memo:{}};
 try{const u=JSON.parse(localStorage.getItem('sh-transit-user'));if(u)U={fav:u.fav||{},done:u.done||{},memo:u.memo||{}}}catch{}
@@ -391,10 +409,147 @@ async function loadUserPlaces(){
     const rows=await res.json();
     const basePl=PL.filter(p=>!p.isUser);
     const added=rows.map((r,k)=>rowToPlace(r,basePl.length+k));
-    PL=basePl.concat(added);
+    PL=basePl.concat(added).map((p,idx)=>{p.i=idx;return p});
     recomputeMallFood();
-    if(V.t=='place'&&PL[V.p]&&PL[V.p].isUser){}else if(V.t!='add')render();
+    if(V.t=='place'&&PL[V.p]&&PL[V.p].isUser){}else if(V.t!='add'&&V.t!='sync')render();
   }catch(e){console.warn('user_places load failed:',e)}
+}
+
+function toCsvUrl(u){
+  u=String(u||'').trim();
+  if(!u)return'';
+  if(/[?&]output=csv/i.test(u)||/export\?format=csv/i.test(u))return u;
+  const m=u.match(/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+  if(m){const g=(u.match(/[#?&]gid=(\d+)/)||[])[1];return`https://docs.google.com/spreadsheets/d/${m[1]}/export?format=csv${g?'&gid='+g:''}`}
+  return u;
+}
+function parseCsv(text){
+  const s=String(text||'').replace(/^\uFEFF/,'');
+  const rows=[];let row=[],cur='',q=false;
+  for(let i=0;i<s.length;i++){
+    const ch=s[i];
+    if(q){if(ch=='"'&&s[i+1]=='"'){cur+='"';i++}else if(ch=='"'){q=false}else cur+=ch}
+    else{if(ch=='"')q=true;else if(ch==','){row.push(cur.trim());cur=''}else if(ch=='\n'){row.push(cur.trim());if(row.some(x=>x!=''))rows.push(row);row=[];cur=''}else if(ch!='\r')cur+=ch}
+  }
+  if(cur||row.length){row.push(cur.trim());if(row.some(x=>x!=''))rows.push(row)}
+  return rows;
+}
+function guessCoords(mallTxt,addrTxt,nearStTxt){
+  const blob=norm((mallTxt||'')+' '+(addrTxt||''));
+  const malls=PL.filter(p=>p.c=='m'&&p.cur&&!p.isUser&&!p.isSheet);
+  for(const m of malls){
+    const mz=norm(m.zh),mk=norm(m.ko.replace(/[（(][^）)]*[）)]/g,''));
+    if((mz.length>=2&&blob.includes(mz))||(mk.length>=2&&blob.includes(mk)))return{lat:m.lat,lng:m.lng,mall:m.zh,src:'쇼핑몰'};
+  }
+  const sblob=norm((nearStTxt||'')+' '+(addrTxt||''));
+  if(sblob.length>=2){
+    for(const st of ST){
+      const sk=norm(kS(st)),sz=norm(st[0]);
+      if((sz.length>=2&&sblob.includes(sz))||(sk.length>=2&&sblob.includes(sk)))return{lat:st[2],lng:st[3],mall:'',src:'지하철역'};
+    }
+  }
+  return null;
+}
+function mapCatVal(v){
+  const s=String(v||'').trim().toLowerCase();
+  if(s=='m'||s.includes('쇼핑')||s.includes('몰')||s.includes('아울렛'))return'm';
+  if(s=='s'||s.includes('명소')||s.includes('공원')||s.includes('박물관')||s.includes('야경')||s.includes('고진')||s.includes('거리'))return's';
+  return'f';
+}
+function mapAreaVal(v,lat,lng){
+  const s=String(v||'').trim();
+  if(['pd','pw','pc','pn','sub'].includes(s))return s;
+  if(s.includes('푸둥')||s.includes('루자쭈이')||s.includes('첸탄')||s.includes('롄양'))return'pd';
+  if(s.includes('민항')||s.includes('구베이')||s.includes('창닝')||s.includes('한인타운'))return'pw';
+  if(s.includes('황푸')||s.includes('징안')||s.includes('쉬후이'))return'pc';
+  if(s.includes('훙커우')||s.includes('양푸')||s.includes('바오산')||s.includes('푸퉈'))return'pn';
+  if(s.includes('쑹장')||s.includes('칭푸')||s.includes('충밍')||s.includes('진산')||s.includes('펑셴'))return'sub';
+  return classifyAreaJS(lat,lng);
+}
+function parseTagsVal(v,kidsV){
+  const s=String(v||'').toLowerCase()+' '+String(kidsV||'').toLowerCase();
+  const o=new Set();
+  if(/kids|아이|키즈|가족/.test(s))o.add('kids');
+  if(/moms|엄마|모임|브런치/.test(s))o.add('moms');
+  if(/kr|한식|한국/.test(s))o.add('kr');
+  if(/cafe|카페|커피|디저트|빵|베이커리/.test(s))o.add('cafe');
+  if(/yt|유튜버|유튜브/.test(s))o.add('yt');
+  return[...o];
+}
+function csvRowsToObjects(text){
+  const rows=parseCsv(text);
+  if(rows.length<2)return{items:[],autoGeo:0,skipped:0};
+  const hdr=rows[0].map(h=>h.replace(/\s+/g,''));
+  const col=names=>hdr.findIndex(h=>names.some(n=>h.includes(n)));
+  const cCat=col(['분류','종류','카테고리','cat']),cKo=col(['한글명','한글이름','이름','ko']),cZh=col(['중국어명','중문이름','중국어','zh']),cLat=col(['위도','lat']),cLng=col(['경도','lng','lon']);
+  const cMall=col(['입점쇼핑몰','쇼핑몰','mall']),cFl=col(['층수','fl']),cArea=col(['구역','지역','area']),cTags=col(['태그','tags']),cKids=col(['아이와']);
+  const cAuth=col(['작성자','추천인','추천한곳','출처1','author']),cPrice=col(['가격대','예산','요금','price']),cMenu=col(['추천메뉴','대표메뉴','먹은메뉴','menu']);
+  const cDetail=col(['상세설명','특징','참고','메모','detail']),cPros=col(['장점','pros']),cCons=col(['단점','cons']),cTip=col(['방문팁','tip']),cAddr=col(['주소']),cNear=col(['가까운역']);
+  const get=(r,i)=>i>=0&&i<r.length?String(r[i]||'').trim():'';
+  const items=[];let autoGeo=0,skipped=0;
+  for(let ri=1;ri<rows.length;ri++){
+    const r=rows[ri];
+    const koV=get(r,cKo);
+    if(!koV||koV.startsWith('예시)')){skipped++;continue}
+    const zhV=get(r,cZh)||koV;
+    let lat=parseFloat(get(r,cLat)),lng=parseFloat(get(r,cLng));
+    let mallV=get(r,cMall),geoSrc='';
+    if(!(lat>=30.4&&lat<=32.1&&lng>=120.6&&lng<=122.4)){
+      const g=guessCoords(mallV,get(r,cAddr),get(r,cNear));
+      if(g){lat=g.lat;lng=g.lng;if(!mallV&&g.mall)mallV=g.mall;geoSrc=g.src;autoGeo++}
+      else{skipped++;continue}
+    }
+    const detailV=get(r,cDetail);
+    items.push({
+      cat:mapCatVal(get(r,cCat)),ko:koV,zh:zhV,lat:+lat.toFixed(5),lng:+lng.toFixed(5),
+      area:mapAreaVal(get(r,cArea),lat,lng),tags:parseTagsVal(get(r,cTags),get(r,cKids)),
+      author:get(r,cAuth),price:get(r,cPrice),mall:mallV,fl:get(r,cFl),
+      why:detailV.slice(0,180),detail:detailV,
+      menu:splitList(get(r,cMenu)),pros:splitList(get(r,cPros)),cons:splitList(get(r,cCons)),tip:get(r,cTip),geoSrc
+    });
+  }
+  return{items,autoGeo,skipped};
+}
+async function loadSheetPlaces(manualUrl){
+  if(manualUrl===undefined){
+    try{
+      const r=await fetch(`${SB_URL}/rest/v1/app_settings?key=eq.gsheet_csv_url&select=value`,{headers:{apikey:SB_KEY}});
+      if(r.ok){const j=await r.json();sheetUrl=j[0]?.value||''}
+    }catch{}
+  }else{sheetUrl=manualUrl}
+  const csvUrl=toCsvUrl(sheetUrl);
+  if(!csvUrl){sheetStatus='empty';sheetCount=0;if(V.t=='sync')vSync();return}
+  sheetStatus='loading';
+  try{
+    const res=await fetch(csvUrl,{cache:'no-store'});
+    if(res.status==401||res.status==403){sheetStatus='private';sheetCount=0;if(V.t=='sync')vSync();return}
+    if(!res.ok)throw Error('HTTP '+res.status);
+    const txt=await res.text();
+    if(txt.trim().startsWith('<!DOCTYPE')||txt.trim().startsWith('<html')){sheetStatus='private';sheetCount=0;if(V.t=='sync')vSync();return}
+    const {items}=csvRowsToObjects(txt);
+    const basePl=PL.filter(p=>!p.isSheet);
+    const shPl=items.map((it,k)=>{
+      const tags=[...new Set([...(it.tags||[]),'sheet'])];
+      const o={
+        i:0,c:it.cat,zh:it.zh,ko:it.ko,lat:it.lat,lng:it.lng,d:it.why||it.detail||'',cur:true,
+        m:'',by:it.author?'시트연동 · '+it.author:'시트연동',why:it.why||'',detail:it.detail||'',
+        menu:it.menu,pros:it.pros,cons:it.cons,tip:it.tip,mall:it.mall,fl:it.fl,price:it.price,feat:[],
+        area:it.area,tags,isSheet:true
+      };
+      o.key='sh|'+o.c+'|'+o.zh+'|'+o.lat.toFixed(4);
+      o.st=ST.map((s,j)=>[j,dist(o.lat,o.lng,s[2],s[3])]).sort((a,b)=>a[1]-b[1]).slice(0,5).filter((x,j)=>!j||x[1]<1500);
+      o.sp=nearSp(o.lat,o.lng,500);
+      if(H)o.w=access(o);
+      return o;
+    });
+    PL=basePl.concat(shPl).map((p,idx)=>{p.i=idx;return p});
+    recomputeMallFood();
+    sheetStatus='ok';sheetCount=shPl.length;
+    if(V.t=='sync')vSync();else if(V.t!='add'&&!(V.t=='place'&&PL[V.p]&&(PL[V.p].isUser||PL[V.p].isSheet)))render();
+  }catch(e){
+    sheetStatus='private';sheetCount=0;
+    if(V.t=='sync')vSync();
+  }
 }
 
 // 준비
@@ -451,7 +606,7 @@ const sY=i=>`${esc(yk(ST[i]))} <span class="zh">${esc(ST[i][0])}</span>`,sN=i=>`
 const SRC=`<details class="src"><summary>데이터 출처와 한계</summary><p>노선·정류장·장소 기본 위치는 OpenStreetMap(2026년 12월 27일 기준, ODbL)이며, 지하철 역 순서는 가오더 지도 노선도와 대조했습니다. 버스는 이용자가 등록한 자료라 빠지거나 바뀐 노선이 있을 수 있습니다.</p><p><b>지도 모드</b>: 기본 지도는 오프라인 벡터 지도이며, <b>일반 지도</b>는 OpenStreetMap 타일, <b>위성 지도</b>는 Esri World Imagery(WGS-84 정합)를 선택 시에만 온라인으로 불러옵니다.</p><p>미슐랭 정보는 <b>2026 상하이(후쑤저) 미슐랭 가이드</b>(3·2·1스타, 빕구르망, 선정)를 반영했으며, 상하이 전 구역(푸둥·푸시·외곽)의 한식·카페/디저트/브런치·아이와/엄마모임 추천 장소·쇼핑몰 내부 맛집·현지 유명 체인(녹차식당 포함)은 다중뎬핑 필식방(必吃榜)·블랙펄·노포·교민 추천 자료를 정리한 것입니다. 평점 순위가 아니며 일부 지점은 본점 등급을 '브랜드'로 표기했습니다.</p><p><b>유튜버 추천·후기 요약</b>: 한국 여행 유튜버·다중뎬핑·상하이 교민 후기에서 반복적으로 언급되는 장단점과 방문 팁을 정리한 요약 정보입니다. 현장 대기·영업·가격은 시기에 따라 달라질 수 있습니다.</p><p><b>사용자 직접 추가</b>: 우측 상단 <b>+ 장소 추가</b>로 등록한 장소는 Supabase 공용 DB에 저장되어 접속한 모든 기기에 공유되며, 추가·삭제 시 모임 비밀번호(서버 bcrypt 검증)가 필요합니다.</p><p>거리와 예상 소요시간(약 N분)은 직선거리와 정거장 수 기반 추정치입니다. 실시간 도착·막차·대기·영업 여부는 출발 전 가오더 지도·다중뎬핑에서 확인하세요.</p><p>폐업·휴관된 동방호리청(폭스타운), 팀랩 보더리스 상하이, 진장러위안(재건축 중)은 제외했으며, 상하이타워 전망대 중복 항목을 통합하고 蔡先生(탕바오 체인) 설명을 수정했습니다.</p><p>구베이 1기·2기는 구베이루 서쪽·동쪽 구분을 따랐고 단지 경계는 OpenStreetMap 자료입니다. 13호선 서쪽 연장과 22호선(충밍선)은 개통 미확인으로 제외했습니다.</p><p>찜·가봄·내 메모는 현재 브라우저(localStorage)에만 저장됩니다.</p></details>`;
 function render(){drawHomes();drawMetro();hi.clearLayers();pins.clearLayers();homeG.clearLayers();$('pickmsg').hidden=V.t!='add';if(V.t!='add')clearPickMarker();if(!H)return;
 L.circleMarker([H.lat,H.lng],{renderer:cv,radius:10,weight:4,color:'#fff',fillColor:css('acc'),fillOpacity:1}).bindTooltip(esc(homeName()),{permanent:true,direction:'top',offset:[0,-10]}).addTo(homeG);
-({home:vHome,homes:vHomes,line:vLine,bus:vBus,place:vPlace,add:vAdd})[V.t]();homeG.eachLayer(x=>x.bringToFront());overlay()}
+({home:vHome,homes:vHomes,line:vLine,bus:vBus,place:vPlace,add:vAdd,sync:vSync})[V.t]();homeG.eachLayer(x=>x.bringToFront());overlay()}
 const go=v=>{V=v;render();body.scrollTop=0;if(innerWidth<=860&&v.t!='home')scrollTo({top:$('mapw').offsetTop-8})};
 const back='<button class="back" data-a="home">← 우리 동네로</button>';
 
@@ -527,7 +682,7 @@ return`<div class="cats">${Object.keys(CAT).map(c=>`<button data-a="cat" data-c=
 <div class="flt"><select id="scope" aria-label="이동 범위">${[['direct','환승 없이 한 번에'],['one','지하철 환승 1회까지'],['walk','걸어서 1.5km 안'],['all','상하이 전체']].map(o=>`<option value="${o[0]}"${F.scope==o[0]?' selected':''}>${o[1]}</option>`).join('')}</select><label><input type="checkbox" id="cur"${F.cur?' checked':''}>추천만</label></div>
 <div class="flt" style="grid-template-columns:1fr"><select id="area" aria-label="구역 선택">${Object.keys(AREA).map(k=>`<option value="${k}"${F.area==k?' selected':''}>${AREA[k]} (${areaCnt[k]})</option>`).join('')}</select></div>
 <div class="toggles">
-${['kids','moms','kr','cafe','yt','user'].map(t=>`<button class="tgl" data-a="tagf" data-tag="${t}" aria-pressed="${F.tag==t}">${TAG_LBL[t]}</button>`).join('')}
+${['kids','moms','kr','cafe','yt','user','sheet'].map(t=>`<button class="tgl" data-a="tagf" data-tag="${t}" aria-pressed="${F.tag==t}">${TAG_LBL[t]}</button>`).join('')}
 <button class="tgl" data-a="tgl" data-t="mich" aria-pressed="${F.mich}">★ 미슐랭</button>
 <button class="tgl" data-a="tgl" data-t="dedup" aria-pressed="${F.dedup}">체인 1곳만</button>
 <button class="tgl" data-a="tgl" data-t="fav" aria-pressed="${F.fav}">♥ 찜${favTotal?' '+favTotal:''}</button>
@@ -545,11 +700,12 @@ const done=U.done[p.key]?'✓ ':'';
 const metaBits=[];
 if(p.area&&AREA_SHORT[p.area])metaBits.push(`<span class="ar">${AREA_SHORT[p.area]}</span>`);
 if(p.tags.includes('user'))metaBits.push(`<span class="tg user">직접추가</span>`);
+if(p.tags.includes('sheet'))metaBits.push(`<span class="tg sheet">시트연동</span>`);
 if(p.tags.includes('yt'))metaBits.push(`<span class="tg yt">유튜버추천</span>`);
 if(p.by&&!p.m)metaBits.push(`<span class="by">${esc(p.by)}</span>`);
 if(p.mall)metaBits.push(`<span class="ml">${esc(p.mall)}${p.fl?' '+esc(p.fl):''}</span>`);
 if(p.c=='m'&&p.fc)metaBits.push(`<span class="ml">내부 추천 맛집 ${p.fc}곳</span>`);
-p.tags.filter(t=>t!='yt'&&t!='user').slice(0,2).forEach(t=>TAG_LBL[t]&&metaBits.push(`<span class="tg">${TAG_LBL[t]}</span>`));
+p.tags.filter(t=>t!='yt'&&t!='user'&&t!='sheet').slice(0,2).forEach(t=>TAG_LBL[t]&&metaBits.push(`<span class="tg">${TAG_LBL[t]}</span>`));
 if(p.price)metaBits.push(`<span>${esc(p.price)}</span>`);
 const memo=U.memo[p.key]||'';
 return`<button class="pl" data-a="place" data-p="${p.i}">
@@ -660,7 +816,7 @@ else h+='<p class="note">집 근처에서 환승 없이 가는 버스는 자료�
 
 const nm=encodeURIComponent(p.zh),isFav=!!U.fav[p.key],isDone=!!U.done[p.key],memo=U.memo[p.key]||'';
 const delHtml=p.isUser?`<div style="margin-top:14px"><button class="btn g" data-a="delopen" style="color:var(--acc)">이 장소 삭제</button><div id="del-box" class="del-box" hidden><small style="font-weight:700">삭제하려면 모임 비밀번호를 입력하세요.</small><input id="del-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="비밀번호 4자리" value="${esc(sessionStorage.getItem('sh-pin')||'')}"><div class="row"><button class="btn del" data-a="delconf" data-id="${esc(p.uid)}">삭제 확인</button><button class="btn g" data-a="delcancel">취소</button></div><div id="del-msg" class="af-msg err" hidden></div></div></div>`:'';
-body.innerHTML=`${back}<h2>${esc(p.ko)}</h2><p class="row" style="margin-top:4px"><span class="k ${p.c}">${CAT[p.c]}</span>${p.area&&AREA_SHORT[p.area]?`<span class="ar">${AREA_SHORT[p.area]}</span>`:''}${p.tags.map(t=>TAG_LBL[t]?`<span class="tg${t=='yt'?' yt':t=='user'?' user':''}">${TAG_LBL[t]}</span>`:'').join('')}<span class="zh" style="font-size:15px">${esc(p.zh)}</span></p>${hasRec?recHtml:`<p style="margin:8px 0 12px;font-size:14px">${esc(p.d)}</p>`}<div class="row" style="margin:10px 0"><a class="btn" target="_blank" rel="noopener" href="https://uri.amap.com/marker?position=${p.lng},${p.lat}&name=${nm}&coordinate=wgs84&callnative=1">가오더 지도</a><button class="btn g" data-a="copy" data-t="${esc(p.zh)}">이름 복사</button><button class="btn ${isFav?'on-fav':'g'}" data-a="fav" data-k="${esc(p.key)}">${isFav?'♥ 찜됨':'♡ 찜하기'}</button><button class="btn ${isDone?'on-done':'g'}" data-a="done" data-k="${esc(p.key)}">${isDone?'✓ 가봄':'가봄 체크'}</button></div><div class="memo-box"><input id="pmemo" type="text" data-k="${esc(p.key)}" value="${esc(memo)}" placeholder="내 메모 남기기 (예: 아기의자 있음, 예약 필수, 유모차 편함)"><small id="pmemo-st">메모는 이 브라우저에 자동 저장됩니다.</small></div>${delHtml}${mallSec}<h3>${esc(homeName())}에서 가는 길</h3>${h}`+SRC;
+body.innerHTML=`${back}<h2>${esc(p.ko)}</h2><p class="row" style="margin-top:4px"><span class="k ${p.c}">${CAT[p.c]}</span>${p.area&&AREA_SHORT[p.area]?`<span class="ar">${AREA_SHORT[p.area]}</span>`:''}${p.tags.map(t=>TAG_LBL[t]?`<span class="tg${t=='yt'?' yt':t=='user'?' user':t=='sheet'?' sheet':''}">${TAG_LBL[t]}</span>`:'').join('')}<span class="zh" style="font-size:15px">${esc(p.zh)}</span></p>${hasRec?recHtml:`<p style="margin:8px 0 12px;font-size:14px">${esc(p.d)}</p>`}<div class="row" style="margin:10px 0"><a class="btn" target="_blank" rel="noopener" href="https://uri.amap.com/marker?position=${p.lng},${p.lat}&name=${nm}&coordinate=wgs84&callnative=1">가오더 지도</a><button class="btn g" data-a="copy" data-t="${esc(p.zh)}">이름 복사</button><button class="btn ${isFav?'on-fav':'g'}" data-a="fav" data-k="${esc(p.key)}">${isFav?'♥ 찜됨':'♡ 찜하기'}</button><button class="btn ${isDone?'on-done':'g'}" data-a="done" data-k="${esc(p.key)}">${isDone?'✓ 가봄':'가봄 체크'}</button></div><div class="memo-box"><input id="pmemo" type="text" data-k="${esc(p.key)}" value="${esc(memo)}" placeholder="내 메모 남기기 (예: 아기의자 있음, 예약 필수, 유모차 편함)"><small id="pmemo-st">메모는 이 브라우저에 자동 저장됩니다.</small></div>${delHtml}${mallSec}<h3>${esc(homeName())}에서 가는 길</h3>${h}`+SRC;
 map.fitBounds(L.latLngBounds(pts).pad(.12),{animate:false,maxZoom:15})}
 
 function vAdd(){
@@ -761,6 +917,88 @@ async function confirmDeletePlace(id){
   }catch(e){showErr('네트워크 오류가 발생했습니다.')}
 }
 
+function vSync(){
+  const savedPin=sessionStorage.getItem('sh-pin')||'';
+  const stTxt=sheetStatus=='ok'?`연동 완료 · 시트 장소 ${sheetCount}곳 불러옴`:sheetStatus=='private'?'시트가 비공개 상태이거나 접근이 차단되었습니다. 구글 시트 [공유 → 링크가 있는 모든 사용자(뷰어)] 설정 후 다시 시도하세요.':sheetStatus=='empty'?'연동된 구글 시트 주소가 없습니다.':'연동 상태 확인 중...';
+  const stCls=sheetStatus=='ok'?'ok':sheetStatus=='private'?'warn':'';
+  body.innerHTML=`${back}<h2>시트 연동 · CSV 관리</h2><p class="note">구글 시트나 엑셀(CSV)로 여러 장소를 한꺼번에 업데이트할 수 있습니다.</p>
+<div class="sy-card">
+  <h3>1. 구글 시트 자동 연동</h3>
+  <div class="sy-st ${stCls}">${esc(stTxt)}</div>
+  <input id="sy-url" type="text" placeholder="구글 시트 주소 또는 웹에 게시(CSV) URL" value="${esc(sheetUrl)}">
+  <input id="sy-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="설정 저장 시 모임 비밀번호 4자리" value="${esc(savedPin)}">
+  <div class="row">
+    <button class="btn" data-a="sysave">연동 저장</button>
+    <button class="btn g" data-a="syreload">지금 불러오기</button>
+  </div>
+  <div id="sy-msg" class="af-msg" hidden></div>
+  <p class="note" style="margin:0">구글 시트 우측 상단 <b>공유 → 일반 액세스 → 링크가 있는 모든 사용자(뷰어)</b>로 바꾸면, 시트 수정 내용이 대시보드에 자동 반영됩니다. 쇼핑몰명만 적어도 좌표가 자동 매칭됩니다.</p>
+</div>
+<div class="sy-card">
+  <h3>2. CSV 일괄 업로드 · 내보내기</h3>
+  <div class="row">
+    <button class="btn g" data-a="csvtpl">CSV 템플릿 받기</button>
+    <button class="btn g" data-a="csvexp">직접추가 목록 백업(CSV)</button>
+  </div>
+  <input id="sy-file" type="file" accept=".csv,text/csv">
+  <div id="sy-prev" class="note" style="margin:0">엑셀·구글 시트에서 저장한 UTF-8 CSV 파일을 선택하세요(최대 200곳).</div>
+  <input id="sy-bpin" type="password" inputmode="numeric" autocomplete="off" placeholder="일괄 등록 시 모임 비밀번호 4자리" value="${esc(savedPin)}">
+  <button class="btn sub" data-a="csvup">CSV 일괄 등록하기</button>
+  <div id="sy-bmsg" class="af-msg" hidden></div>
+</div>
+<div class="sy-card">
+  <h3>3. Supabase 웹 엑셀에서 직접 편집</h3>
+  <p class="note" style="margin:0">관리자는 Supabase 대시보드의 Table Editor에서 엑셀처럼 추가·수정·CSV 가져오기를 즉시 할 수 있습니다.</p>
+  <a class="btn g" target="_blank" rel="noopener" href="${SB_EDITOR_URL}">Supabase Table Editor 열기 ↗</a>
+</div>`+SRC;
+}
+
+function downloadCsv(filename,rows){
+  const escC=v=>{const s=String(v??'');return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+  const csv='\uFEFF'+rows.map(r=>r.map(escC).join(',')).join('\r\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download=filename;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+}
+async function saveSheetSetting(){
+  const url=($('sy-url')?.value||'').trim();
+  const pin=($('sy-pin')?.value||'').trim();
+  const m=$('sy-msg');
+  const show=(t,e)=>{if(m){m.hidden=false;m.className='af-msg '+(e?'err':'ok');m.textContent=t}};
+  if(!pin)return show('비밀번호를 입력해 주세요.',true);
+  try{
+    const res=await fetch(`${SB_URL}/rest/v1/rpc/set_app_setting`,{
+      method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},
+      body:JSON.stringify({p_pin:pin,p_key:'gsheet_csv_url',p_value:url})
+    });
+    const txt=await res.text();
+    if(!res.ok){return show(txt.includes('INVALID_PIN')?'비밀번호가 올바르지 않습니다.':'저장 실패: '+txt.slice(0,100),true)}
+    sessionStorage.setItem('sh-pin',pin);
+    show('연동 주소를 저장했습니다. 데이터를 불러옵니다...',false);
+    await loadSheetPlaces(url);
+  }catch{show('네트워크 오류가 발생했습니다.',true)}
+}
+async function uploadCsvBatch(){
+  const pin=($('sy-bpin')?.value||'').trim();
+  const m=$('sy-bmsg');
+  const show=(t,e)=>{if(m){m.hidden=false;m.className='af-msg '+(e?'err':'ok');m.textContent=t}};
+  if(!csvParsed.length)return show('먼저 CSV 파일을 선택해 주세요.',true);
+  if(!pin)return show('비밀번호를 입력해 주세요.',true);
+  try{
+    const res=await fetch(`${SB_URL}/rest/v1/rpc/bulk_add_user_places`,{
+      method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},
+      body:JSON.stringify({p_pin:pin,p_rows:csvParsed.slice(0,200)})
+    });
+    const txt=await res.text();
+    if(!res.ok){return show(txt.includes('INVALID_PIN')?'비밀번호가 올바르지 않습니다.':'일괄 등록 실패: '+txt.slice(0,100),true)}
+    const inserted=JSON.parse(txt);
+    sessionStorage.setItem('sh-pin',pin);
+    csvParsed=[];
+    await loadUserPlaces();
+    show(`${inserted.length}곳을 공용 DB에 일괄 등록했습니다!`,false);
+  }catch{show('네트워크 오류가 발생했습니다.',true)}
+}
+
 // 조작
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const d=t.dataset;
 ({home(){go({t:'home'});map.setView([H.lat,H.lng],H.k=='h'?15.5:14)},homes(){go({t:'homes'})},hh(){H.demo=0;setHome('h',+d.i);body.scrollTop=0},tab(){tab=d.t;lim=40;save();render()},line(){go({t:'line',l:d.l})},bus(){go({t:'bus',r:+d.r})},rev(){V.rev=!V.rev;V.stay=1;render()},br(){V.b=+d.b;V.stay=0;render()},
@@ -778,6 +1016,12 @@ done(){if(U.done[d.k])delete U.done[d.k];else U.done[d.k]=1;saveU();render()},
 more(){lim+=60;const y=body.scrollTop,z=scrollY;render();body.scrollTop=y;scrollTo(0,z)},
 copy(){navigator.clipboard.writeText(d.t).then(()=>t.textContent='복사됨',()=>t.textContent='실패')},
 addform(){pickPt=null;addCat='f';addTags.clear();go({t:'add'})},
+syncview(){go({t:'sync'})},
+sysave(){saveSheetSetting()},
+syreload(){loadSheetPlaces(($('sy-url')?.value||'').trim())},
+csvtpl(){downloadCsv('shanghai_places_template.csv',[['분류','한글명','중국어명','위도','경도','입점쇼핑몰','층수','구역','태그','작성자','가격대','추천메뉴','상세설명','장점','단점','방문팁'],['맛집','예시) 동네 카페','示例咖啡','','','아이친하이','2F','pw','cafe,moms','엄마','1인 70~100위안','아메리카노, 크루아상','쇼핑몰명만 적어도 좌표 자동 매칭됩니다','조용함, 유모차 편함','주말 오전 대기','평일 방문 추천']])},
+csvexp(){const u=PL.filter(p=>p.isUser);if(!u.length)return alert('백업할 직접추가 장소가 아직 없습니다.');downloadCsv('shanghai_user_places_backup.csv',[['분류','한글명','중국어명','위도','경도','입점쇼핑몰','층수','구역','태그','작성자','가격대','추천메뉴','상세설명','장점','단점','방문팁'],...u.map(p=>[CAT[p.c],p.ko,p.zh,p.lat,p.lng,p.mall,p.fl,p.area,p.tags.filter(t=>t!='user').join(','),p.by.replace(/^직접추가( · )?/,''),p.price,p.menu.join(', '),p.detail,p.pros.join(', '),p.cons.join(', '),p.tip])])},
+csvup(){uploadCsvBatch()},
 afcat(){addCat=d.v;document.querySelectorAll('.aform .cat-sw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==addCat))},
 aftag(){if(addTags.has(d.tag))addTags.delete(d.tag);else addTags.add(d.tag);t.setAttribute('aria-pressed',addTags.has(d.tag))},
 afsubmit(){submitAddPlace()},
@@ -796,6 +1040,16 @@ document.addEventListener('change',e=>{
       setPickPoint(lat,lng,opt.textContent+' 좌표');
       map.setView([lat,lng],Math.max(map.getZoom(),14),{animate:false});
     }
+    return;
+  }else if(e.target.id=='sy-file'){
+    const file=e.target.files?.[0];
+    if(!file)return;
+    file.text().then(txt=>{
+      const r=csvRowsToObjects(txt);
+      csvParsed=r.items;
+      const pv=$('sy-prev');
+      if(pv)pv.textContent=`파일 분석 완료: ${r.items.length}곳 인식됨 (좌표 자동 매칭 ${r.autoGeo}곳, 건너뜀 ${r.skipped}행)`;
+    });
     return;
   }else return;
   lim=40;save();render()
@@ -826,6 +1080,7 @@ const retheme=()=>{if(BM){drawBase();render()}};const mo=new MutationObserver(re
   let k='s',i=-1;if(s.k){k=A[s.k[0]]?s.k[0]:'s';let m=600;A[k].forEach((x,j)=>{if(x[0]==s.k[1]){const dd=dist(x[2],x[3],s.k[2],s.k[3]);if(dd<m){m=dd;i=j}}})}
   const demo=i<0;if(demo){k='s';i=ST.findIndex(x=>x[0]=='静安寺')}setHome(k,i);if(demo){H.demo=1;try{localStorage.removeItem('sh-transit')}catch{}render()}
   loadUserPlaces();
+  loadSheetPlaces();
 }catch(x){console.error(x);body.innerHTML='<p>노선 데이터를 불러오지 못했습니다. data/bundle.js 파일이 같은 폴더에 있는지 확인해 주세요.</p>'}})();
 }
 </script>
