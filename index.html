@@ -283,6 +283,16 @@ dialog .pre-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin
 dialog .pre-grid button{height:40px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:13px;font-weight:700;text-align:center}
 dialog .pre-grid button:hover{border-color:var(--head);color:var(--head)}
 dialog .dlg-big{width:100%;height:44px;border-radius:12px;background:var(--soft);color:var(--head);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px}
+#notice-dlg{width:min(450px,92vw);max-height:86dvh;overflow:auto}
+.ntc-badges{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 12px}
+.ntc-b{font-size:12px;font-weight:800;padding:4px 10px;border-radius:14px;background:var(--soft);color:var(--head)}
+.ntc-sec{padding:11px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);margin-bottom:9px;font-size:13px;line-height:1.55}
+.ntc-sec b{display:block;font-size:13px;color:var(--ink);margin-bottom:4px}
+.ntc-sec ul{margin:0;padding-left:16px;list-style:disc}
+.ntc-sec li{margin:2px 0;color:var(--ink)}
+.ntc-sec.disc{background:light-dark(#fff8ef,#2b2012);border-color:light-dark(#f3d9b5,#59401f)}
+.ntc-chk{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mute);margin:10px 0;cursor:pointer}
+.ntc-chk input{width:16px;height:16px;accent-color:var(--head)}
 
 .src{margin-top:24px;border-top:1px solid var(--line);padding-top:10px;font-size:12.5px;color:var(--mute)}
 .src summary{min-height:38px;cursor:pointer;display:flex;align-items:center;font-weight:600}.src p{margin-bottom:7px;line-height:1.5}
@@ -291,9 +301,11 @@ dialog .dlg-big{width:100%;height:44px;border-radius:12px;background:var(--soft)
 @media(max-width:860px){
   html,body{height:auto}
   #app{display:flex;flex-direction:column;height:auto}
-  #topbar{order:1;height:56px;padding:0 14px;position:sticky;top:0}
-  .brand{font-size:17.5px}
-  .tb-btn{height:32px;padding:0 8px;font-size:12.5px}
+  #topbar{order:1;height:56px;padding:0 12px;position:sticky;top:0;gap:6px}
+  .brand{font-size:16px;gap:6px;white-space:nowrap}
+  .brand small{display:none}
+  .tbar-r{gap:3px;flex:none}
+  .tb-btn{height:32px;padding:0 7px;font-size:12.5px}
   .tb-lbl-hide{display:none}
   #side{display:contents;border:0;box-shadow:none}
   .hero-top{order:2;padding:12px 16px 14px}
@@ -327,6 +339,7 @@ dialog .dlg-big{width:100%;height:44px;border-radius:12px;background:var(--soft)
     <span>상하이 어디가지?</span><small>v9</small>
   </button>
   <div class="tbar-r">
+    <button class="tb-btn" data-a="noticedlg" aria-label="사이트 안내 및 공지"><span id="info-ico"></span><span class="tb-lbl-hide">안내</span></button>
     <button class="tb-btn" id="hdr-fav" data-a="hdrfav" aria-label="찜한 장소"></button>
     <button class="tb-btn" data-a="syncview"><span class="tb-lbl-hide">시트·CSV</span><span id="sy-ico"></span></button>
     <button class="tb-btn pri" data-a="addform">+ 추가</button>
@@ -371,6 +384,7 @@ dialog .dlg-big{width:100%;height:44px;border-radius:12px;background:var(--soft)
 </div>
 
 <dialog id="orig-dlg"></dialog>
+<dialog id="notice-dlg" aria-label="사이트 안내 및 유의사항"></dialog>
 
 <script src="lib/leaflet.min.js"></script>
 <script src="data/bundle.js"></script>
@@ -396,11 +410,13 @@ const ICONS={
   center:'M20 12A8 8 0 1 1 4 12A8 8 0 1 1 20 12M12 1V6M12 18V23M1 12H6M18 12H23',
   close:'M5 5L19 19M19 5L5 19',
   sheet:'M4 4H20V20H4ZM4 10H20M10 4V20',
+  info:'M12 22A10 10 0 1 1 12 2A10 10 0 1 1 12 22M12 16V12M12 8H12.01',
   pin:'M12 21S5 14.5 5 9.5A7 7 0 1 1 19 9.5C19 14.5 12 21 12 21ZM12 7A2.5 2.5 0 1 0 12 12A2.5 2.5 0 1 0 12 7'
 };
 const ico=(k,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
 
 $('srch-ico').innerHTML=ico('search',19);
+$('info-ico').innerHTML=ico('info',16);
 $('sy-ico').innerHTML=ico('sheet',16);
 document.querySelector('[data-a=zin]').innerHTML=ico('plus',18);
 document.querySelector('[data-a=zout]').innerHTML=ico('minus',18);
@@ -775,7 +791,7 @@ function vHome(){
   if(tab=='lines'){
     const near=[...H.st.filter(x=>!(H.k=='s'&&x[0]==H.i)).map(([i,d])=>`<button class="chip" data-a="hs" data-i="${i}">지하철 ${esc(kS(ST[i]))} <small class="zh">${mt(d)}</small></button>`),...H.sp.filter(x=>!(H.k=='b'&&x[0]==H.i)).slice(0,6).map(([i,d])=>`<button class="chip" data-a="hb" data-i="${i}">버스 ${esc(koS(SP[i]))} <small class="zh">${mt(d)}</small></button>`)];
     if(hm){
-      h+=`<p class="note">${PH[hm[5]]} 단지 · <button style="color:var(--head);font-weight:700;text-decoration:underline" data-a="homes">구베이 43개 단지 전체 보기</button></p>`+stopsNear();
+      h+=`<p class="note">${PH[hm[5]]} 단지 · <button style="color:var(--head);font-weight:700;text-decoration:underline" data-a="homes">구베이 ${HM.length}개 단지 전체 보기</button></p>`+stopsNear();
       if(byL.size)h+=`<h3>지하철 노선</h3>`+[...byL].map(([l,[f,d]])=>{const e=l.b.flatMap(b=>b[0]==b.at(-1)?['순환']:[b[0],b.at(-1)]);const u=[...new Set(e)].map(x=>x=='순환'?x:esc(kS(ST[x])));return`<button class="ln" data-a="line" data-l="${esc(l.id)}">${badge(l)}<span>${u.join(' – ')}<small>${esc(yk(ST[f]))} 승차${d>30?', '+mt(d):''}</small></span><i>역 보기</i></button>`}).join('');
       h+=bs.length?`<details class="fold"><summary>500m 안 전체 버스 ${bs.length}개 모아보기</summary><div class="row">${bs.map(([k,v])=>`<button class="chip" data-a="bus" data-r="${v.r}">${esc(koR(k))}</button>`).join('')}</div></details>`:'';
     }else{
@@ -1155,9 +1171,28 @@ async function uploadCsvBatch(){
 }
 function openOriginDlg(){
   const d=$('orig-dlg');
-  d.innerHTML=`<div class="dlg-hd"><h2>어디서 출발할까요?</h2><button aria-label="닫기" data-a="dlgclose">${ico('close',20)}</button></div><p class="note">주요 동네를 고르거나, 검색창에 정류장·아파트 이름을 입력하세요.</p><div class="pre-grid">${PRE.map(([lb,z])=>`<button data-a="pre" data-z="${z}">${lb}</button>`).join('')}</div><button class="dlg-big" data-a="homes">${ico('home',17)}구베이 아파트 단지 43곳 보기</button>`;
+  d.innerHTML=`<div class="dlg-hd"><h2>어디서 출발할까요?</h2><button aria-label="닫기" data-a="dlgclose">${ico('close',20)}</button></div><p class="note">주요 동네를 고르거나, 검색창에 정류장·아파트 이름을 입력하세요.</p><div class="pre-grid">${PRE.map(([lb,z])=>`<button data-a="pre" data-z="${z}">${lb}</button>`).join('')}</div><button class="dlg-big" data-a="homes">${ico('home',17)}구베이 아파트 단지 ${HM.length}곳 보기</button>`;
   d.showModal();
 }
+function openNoticeDlg(){
+  const d=$('notice-dlg');if(!d)return;
+  d.innerHTML=`<div class="dlg-hd"><h2>상하이 어디가지? 안내</h2><button aria-label="닫기" data-a="ntcclose">${ico('close',20)}</button></div>
+  <div class="ntc-badges"><span class="ntc-b">비회원</span><span class="ntc-b">완전 무료</span><span class="ntc-b">광고·협찬 없음</span></div>
+  <div class="ntc-sec"><b>사이트 소개</b><ul><li>상하이 지하철·버스 노선과 쇼핑몰·맛집·미슐랭·카페·아이와/엄마모임·유튜버 추천 명소를 출발지 기준으로 한눈에 찾는 생활 지도입니다.</li><li>방문 댓글과 <b>+ 추가</b> 장소 등록은 회원가입 없이 본인이 정한 개인 비밀번호로 자유롭게 작성·삭제할 수 있습니다.</li></ul></div>
+  <div class="ntc-sec disc"><b>자료 출처 및 면책 안내 (Disclaimer)</b><ul><li>노선·위치·장소 정보는 OpenStreetMap, 공개 매체·유튜버 영상, 공식 발표(미슐랭 등) 등 <b>검색된 공개 자료를 바탕으로 정리</b>했습니다.</li><li>현지 사정상 <b>폐업·이전·영업시간·가격·노선 변경</b>이 발생할 수 있으며, 이동 시간은 직선거리·정거장 수 기반 추정치입니다.</li><li>방문 전 상세 화면의 <b>가오더 지도 · 다중뎬핑</b> 버튼으로 최신 영업 상태를 꼭 확인해 주세요. 본 사이트는 참고 정보 제공 목적이며 정보의 정확성이나 이용 결과에 대해 별도의 법적 책임을 지지 않습니다.</li></ul></div>
+  <label class="ntc-chk"><input type="checkbox" id="ntc-hide" checked> 다음부터 자동으로 열지 않기</label>
+  <button type="button" class="btn sub" data-a="ntcclose">확인하고 시작하기</button>`;
+  if(!d.open)d.showModal();
+}
+function closeNoticeDlg(){
+  const d=$('notice-dlg');
+  if($('ntc-hide')?.checked)try{localStorage.setItem('sh-notice-v1','1')}catch{}
+  else try{localStorage.removeItem('sh-notice-v1')}catch{}
+  if(d?.open)d.close();
+}
+$('notice-dlg').addEventListener('cancel',()=>{
+  if($('ntc-hide')?.checked)try{localStorage.setItem('sh-notice-v1','1')}catch{}
+});
 
 // 이벤트 처리
 document.addEventListener('click',e=>{
@@ -1167,6 +1202,8 @@ document.addEventListener('click',e=>{
     homes(){$('orig-dlg').close();go({t:'homes'})},
     origdlg(){openOriginDlg()},
     dlgclose(){$('orig-dlg').close()},
+    noticedlg(){openNoticeDlg()},
+    ntcclose(){closeNoticeDlg()},
     hdrfav(){tab='places';F.fav=!F.fav;if(F.fav){F.area='all';F.tag='';F.mich=false;F.scope='all';F.c={m:1,f:1,s:1}}lim=40;V={t:'home'};save();render();scrollToList()},
     icat(){
       tab='places';F.mich=false;F.fav=false;F.c={m:1,f:1,s:1};F.q='';lim=40;V={t:'home'};
@@ -1283,6 +1320,7 @@ matchMedia('(prefers-color-scheme:dark)').addEventListener('change',retheme);
   let k='s',i=-1;if(s.k){k=A[s.k[0]]?s.k[0]:'s';let m=600;A[k].forEach((x,j)=>{if(x[0]==s.k[1]){const dd=dist(x[2],x[3],s.k[2],s.k[3]);if(dd<m){m=dd;i=j}}})}
   const demo=i<0;if(demo){k='s';i=ST.findIndex(x=>x[0]=='静安寺')}setHome(k,i);if(demo){H.demo=1;try{localStorage.removeItem('sh-transit')}catch{}render()}
   loadUserPlaces();loadSheetPlaces();loadCommentCounts();
+  try{if(!localStorage.getItem('sh-notice-v1'))openNoticeDlg()}catch{}
 }catch(x){console.error(x);body.innerHTML='<p class="note">노선 데이터를 불러오지 못했습니다. data/bundle.js 파일이 같은 폴더에 있는지 확인해 주세요.</p>'}})();
 }
 </script>
