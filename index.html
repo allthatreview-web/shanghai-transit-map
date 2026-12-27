@@ -278,7 +278,7 @@ const ko=p=>p.split(' ').map(syl).join(''),kS=s=>KST[s[0]]||ko(s[1]),yk=s=>kS(s)
 const nk=s=>{let o='';for(const c of s){const n=c.charCodeAt(0)-44032;if(n<0||n>11171){o+=c;continue}let a=n/588|0,b=(n%588)/28|0,e=n%28;if(a==10)a=9;if(a==13)a=12;if(b==13&&e==21)b=8;if(a==5&&b==8&&!e)b=13;if(b==17&&e==21)b=12;o+=String.fromCharCode(44032+(a*21+b)*28+e)}return o};
 const norm=s=>nk(s.toLowerCase().replace(/[\s·・\-_'()（）]/g,'')).replace(/(.)(역|站|정류장)$/,'$1');
 const ALIAS={'인민광장':'人民广场','정안사':'静安寺','서가회':'徐家汇','육가취':'陆家嘴','신천지':'一大会址·新天地','예원':'豫园','오각장':'五角场','중산공원':'中山公园','세기공원':'世纪公园','세기대도':'世纪大道','디즈니':'迪士尼','홍차오역':'虹桥火车站','홍교역':'虹桥火车站','푸동공항':'浦东1号2号航站楼','푸둥공항':'浦东1号2号航站楼','홍차오공항':'虹桥2号航站楼','와이탄':'南京东路','외탄':'南京东路','한인타운':'龙柏新村','홍췐루':'紫藤路','구베이':'伊犁路','고북':'伊犁路','상하이역':'上海火车站','상해역':'上海火车站','남경동로':'南京东路','남경서로':'南京西路','롄양':'芳甸路','과기관':'上海科技馆','신장':'莘庄','신좡':'莘庄'};
-const PRE=[['구베이 단지','*'],['한인타운','龙柏新村'],['징안쓰','静安寺'],['신톈디','一大会址·新天地'],['쉬자후이','徐家汇'],['중산공원','中山公园'],['루자쭈이','陆家嘴'],['롄양','芳甸路'],['첸탄','东方体育中心'],['진차오','金桥'],['우자오창','五角场'],['치바오','七宝'],['쑹장','松江大学城']];
+const PRE=[['구베이 단지','*'],['루자쭈이','陆家嘴'],['한인타운','龙柏新村'],['첸탄','东方体育中心'],['징안쓰','静安寺'],['롄양','芳甸路'],['신톈디','一大会址·新天地'],['쉬자후이','徐家汇'],['중산공원','中山公园'],['진차오','金桥'],['우자오창','五角场'],['치바오','七宝'],['쑹장','松江大学城']];
 
 let ST,LN,SP,RT,PL,HM,BR=[],stLines=[],spRoutes=[],idx=[],H=null,V={t:'home'},tab='lines',lim=40,mapMode='vec';
 let pickM=null,pickPt=null,addCat='f',addTags=new Set();
@@ -622,6 +622,8 @@ const hm=H.k=='h'?HM[H.i]:null;let h=`${H.org!=null?`<button class="back" data-a
 <button data-a="quick" data-tag="cafe">🍰 카페·디저트</button>
 <button data-a="quick" data-tag="yt">📺 유튜버 추천</button>
 <button data-a="quick" data-tag="mich">★ 미슐랭 맛집</button>
+<button data-a="qarea" data-area="pd">🌊 푸둥 모아보기</button>
+<button data-a="qarea" data-area="pc">🏙 푸시 도심</button>
 </div>
 <div class="tabs" role="tablist"><button role="tab" aria-selected="${tab=='lines'}" data-a="tab" data-t="lines">노선 ${byL.size+bs.length}개</button><button role="tab" aria-selected="${tab=='places'}" data-a="tab" data-t="places">갈 곳</button></div>`;
 if(tab=='lines'){
@@ -1008,6 +1010,7 @@ place(){go({t:'place',p:+d.p})},cat(){F.c[d.c]=F.c[d.c]?0:1;save();render()},
 tgl(){F[d.t]=!F[d.t];lim=40;save();render()},
 tagf(){F.tag=F.tag==d.tag?'':d.tag;lim=40;save();render()},
 quick(){tab='places';F.area='all';if(d.tag=='mich'){F.tag='';F.mich=true;F.c={m:0,f:1,s:0};F.fav=false;if(F.scope=='walk')F.scope='one'}else if(d.tag=='yt'){F.tag='yt';F.mich=false;F.fav=false;F.c={m:1,f:1,s:1};F.scope='all'}else{F.tag=d.tag;F.c={m:1,f:1,s:1};F.mich=false;F.fav=false;if((d.tag=='kr'||d.tag=='cafe')&&F.scope=='walk')F.scope='one'}lim=40;save();render()},
+qarea(){tab='places';F.area=d.area;F.scope='all';F.tag='';F.mich=false;F.fav=false;F.c={m:1,f:1,s:1};F.q='';lim=40;save();render();if(d.area=='pd')map.setView([31.215,121.54],12,{animate:false});else if(d.area=='pc')map.setView([31.225,121.465],13,{animate:false})},
 resetf(){F={c:{m:1,f:1,s:1},scope:'direct',area:'all',tag:'',cur:true,mich:false,dedup:true,fav:false,q:''};lim=40;save();render()},
 mapm(){setMapMode(d.m)},
 maptog(){const w=$('mapw'),c=w.classList.toggle('collapsed');$('maptog').textContent=c?'지도 보기':'지도 접기';if(!c)setTimeout(()=>map.invalidateSize(),60)},
