@@ -795,9 +795,10 @@ function stopsNear(){
   return`<h3>가까운 지하철역</h3><ul class="near">${m.map(([i,d])=>{const ls=[...new Set(stLines[i].map(b=>BR[b].l))];return`<li><button class="t" data-a="hs" data-org="1" data-i="${i}"><span>${sY(i)}</span><i>${mt(d)}</i></button><div class="near-ln">${ls.map(l=>`<button data-a="line" data-l="${esc(l.id)}">${badge(l)}</button>`).join('')}</div></li>`}).join('')}</ul><h3>가까운 버스 정류장</h3>${bs.length?`<ul class="near">${bs.map(([i,d])=>{const g=new Map();for(const r of spRoutes[i])if(!g.has(RT[r][0])||RT[r][3].indexOf(i)<RT[g.get(RT[r][0])][3].indexOf(i))g.set(RT[r][0],r);return`<li><button class="t" data-a="hb" data-org="1" data-i="${i}"><span>${bN(i)}</span><i>${mt(d)}</i></button><div class="row">${[...g].sort((a,b)=>a[0].localeCompare(b[0],'zh',{numeric:true})).map(([k,r])=>`<button class="chip" data-a="bus" data-r="${r}">${esc(koR(k))}</button>`).join('')}</div></li>`}).join('')}</ul>`:'<p class="note">500m 안에 버스 정류장 자료가 없습니다.</p>'}`;
 }
 function vHomes(){
+  const PH_SUB={1:'구베이루 서쪽 (원조 단지)',2:'구베이루 동쪽 (황진청다오 중심)',3:'구양루 남쪽·민항 경계 (명도성·구베이 1호 등)'};
   const it=(h,i)=>{let m=[0,1e9];ST.forEach((t,j)=>{const d=dist(t[2],t[3],h[2],h[3]);if(d<m[1])m=[j,d]});return`<button class="chip" data-a="hh" data-i="${i}"><b>${esc(h[4])}</b> <span class="zh">${esc(h[0])}</span><small>${esc(yk(ST[m[0]]))} ${mt(m[1])}</small></button>`};
-  body.innerHTML=`${back}<h2 class="dt-h">구베이 아파트 단지</h2><p class="note">단지를 누르면 가까운 지하철역과 버스 정류장이 거리순으로 나옵니다.</p>${[1,2,3].map(k=>`<h3><span class="sq" style="--c:var(--h${k})"></span>${PH[k]}</h3><div class="hm">${HM.map((h,i)=>h[5]==k?it(h,i):'').join('')}</div>`).join('')}`+SRC;
-  if(!V.stay){V.stay=1;map.fitBounds(L.latLngBounds(HM.filter(h=>h[5]<3).flatMap(h=>h[8])).pad(.03),{animate:false})}
+  body.innerHTML=`${back}<h2 class="dt-h">구베이 아파트 단지</h2><p class="note">단지를 누르면 가까운 지하철역과 버스 정류장이 거리순으로 나옵니다.</p>${[1,2,3].map(k=>`<h3><span class="sq" style="--c:var(--h${k})"></span>${PH[k]} <small class="zh" style="font-weight:500">${PH_SUB[k]}</small></h3><div class="hm">${HM.map((h,i)=>h[5]==k?it(h,i):'').join('')}</div>`).join('')}`+SRC;
+  if(!V.stay){V.stay=1;map.fitBounds(L.latLngBounds(HM.flatMap(h=>h[8])).pad(.04),{animate:false})}
 }
 
 const KO_HANJA_ALIAS=[
