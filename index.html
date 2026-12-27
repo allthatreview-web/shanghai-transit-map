@@ -98,7 +98,8 @@ svg{flex:none;vertical-align:middle}
 .pcard-main:hover strong{color:var(--head)}
 .pthumb{width:60px;height:60px;border-radius:16px;display:grid;place-items:center;flex:none}
 .pinfo{flex:1;min-width:0}
-.pinfo .zh-line{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:12px;color:var(--mute)}
+.pinfo .zh-line{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:12px;color:var(--mute);margin-bottom:2px}
+.pinfo .zh-line:empty{display:none}
 .pinfo strong{display:block;font-size:16px;line-height:1.3;font-weight:800;letter-spacing:-.03em;margin:1px 0 3px;color:var(--ink)}
 .pinfo p{font-size:13px;color:var(--mute);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:4px}
 .way{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:var(--head)}
@@ -109,6 +110,8 @@ svg{flex:none;vertical-align:middle}
 .fav-ic.on svg{fill:currentColor}
 
 .zh{color:var(--mute);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:12.5px}
+.han{font-weight:500;font-size:.86em;color:var(--mute);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;margin-left:3px}
+.han-h{font-weight:600;font-size:.66em;color:var(--mute);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;margin-left:4px;vertical-align:1px}
 .b{display:inline-block;border-radius:5px;padding:1px 6px;font-size:12px;font-weight:700;line-height:1.5;white-space:nowrap}
 .bus{background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
 .mb{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;white-space:nowrap;line-height:1.45}
@@ -555,6 +558,7 @@ function rowToPlace(r,i){
     uid:r.id,isUser:true
   };
   o.key='u|'+r.id;
+  o.sb=searchBlob(o);
   o.st=ST.map((s,j)=>[j,dist(o.lat,o.lng,s[2],s[3])]).sort((a,b)=>a[1]-b[1]).slice(0,5).filter((x,j)=>!j||x[1]<1500);
   o.sp=nearSp(o.lat,o.lng,500);
   if(H)o.w=access(o);
@@ -655,6 +659,7 @@ async function loadSheetPlaces(manualUrl){
     const shPl=items.map(it=>{
       const o={i:0,c:it.cat,zh:it.zh,ko:it.ko,lat:it.lat,lng:it.lng,d:it.why||it.detail||'',cur:true,m:'',by:it.author?'시트연동 · '+it.author:'시트연동',why:it.why||'',detail:it.detail||'',menu:it.menu,pros:it.pros,cons:it.cons,tip:it.tip,mall:it.mall,fl:it.fl,price:it.price,feat:[],area:it.area,tags:[...new Set([...(it.tags||[]),'sheet'])],sources:[],yt_ch:'',hours:'',addr:'',ver:'',multi:0,isSheet:true};
       o.key='sh|'+o.c+'|'+o.zh+'|'+o.lat.toFixed(4);
+      o.sb=searchBlob(o);
       o.st=ST.map((s,j)=>[j,dist(o.lat,o.lng,s[2],s[3])]).sort((a,b)=>a[1]-b[1]).slice(0,5).filter((x,j)=>!j||x[1]<1500);
       o.sp=nearSp(o.lat,o.lng,500);
       if(H)o.w=access(o);
@@ -676,7 +681,7 @@ function prep(){
   HM.forEach((h,i)=>idx.push({k:'h',i,zh:h[0],a:[norm(h[0]),norm(h[1]),norm(ko(h[1])),norm(h[4]),...h[7].map(norm)],g:h[5]<3?[norm(PH[h[5]]),norm('고북'+h[5]+'기'),norm('古北'+(h[5]==1?'一期':'二期'))]:[],w:0}));
   const grid={};SP.forEach((s,i)=>(grid[(s[2]*150|0)+','+(s[3]*130|0)]??=[]).push(i));
   nearSp=(y,x,m)=>{const o=[],a=y*150|0,b=x*130|0;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const k of grid[(a+i)+','+(b+j)]||[]){const d=dist(y,x,SP[k][2],SP[k][3]);if(d<=m)o.push([k,d])}return o.sort((p,q)=>p[1]-q[1])};
-  PL=PL.map((p,i)=>{const raw=!!p[6],meta=(p[7]&&typeof p[7]=='object')?p[7]:{};const o={i,c:p[0],zh:p[1],ko:raw?ko(p[2]):p[2],lat:p[3],lng:p[4],d:p[5]||'',cur:!raw,m:meta.m||'',by:meta.by||'',why:meta.why||'',menu:meta.menu||[],mall:meta.mall||'',fl:meta.fl||'',price:meta.price||'',feat:meta.feat||[],area:meta.area||classifyAreaJS(p[3],p[4]),tags:meta.tags||[],detail:meta.detail||'',pros:Array.isArray(meta.pros)?meta.pros:[],cons:Array.isArray(meta.cons)?meta.cons:[],tip:meta.tip||'',sources:Array.isArray(meta.sources)?meta.sources:[],yt_ch:meta.yt_ch||'',hours:meta.hours||'',addr:meta.addr||'',ver:meta.ver||'',multi:meta.multi||0};o.key=placeKey(o);return o});
+  PL=PL.map((p,i)=>{const raw=!!p[6],meta=(p[7]&&typeof p[7]=='object')?p[7]:{};const o={i,c:p[0],zh:p[1],ko:raw?ko(p[2]):p[2],lat:p[3],lng:p[4],d:p[5]||'',cur:!raw,m:meta.m||'',by:meta.by||'',why:meta.why||'',menu:meta.menu||[],mall:meta.mall||'',fl:meta.fl||'',price:meta.price||'',feat:meta.feat||[],area:meta.area||classifyAreaJS(p[3],p[4]),tags:meta.tags||[],detail:meta.detail||'',pros:Array.isArray(meta.pros)?meta.pros:[],cons:Array.isArray(meta.cons)?meta.cons:[],tip:meta.tip||'',sources:Array.isArray(meta.sources)?meta.sources:[],yt_ch:meta.yt_ch||'',hours:meta.hours||'',addr:meta.addr||'',ver:meta.ver||'',multi:meta.multi||0};o.key=placeKey(o);o.sb=searchBlob(o);return o});
   for(const p of PL){
     p.st=ST.map((s,i)=>[i,dist(p.lat,p.lng,s[2],s[3])]).sort((a,b)=>a[1]-b[1]).slice(0,5).filter((x,j)=>!j||x[1]<1500);
     p.sp=nearSp(p.lat,p.lng,500);
@@ -795,13 +800,46 @@ function vHomes(){
   if(!V.stay){V.stay=1;map.fitBounds(L.latLngBounds(HM.filter(h=>h[5]<3).flatMap(h=>h[8])).pad(.03),{animate:false})}
 }
 
+const KO_HANJA_ALIAS=[
+  // 브랜드
+  ['霸王茶姬','패왕차희 바왕차지 차지 chagee'],['喜茶','희차 시차 헤이티 heytea'],['绿茶餐厅','녹차식당 녹차찬청 뤼차 그린티'],
+  ['费大厨','비대주 페이다추'],['捞王','노왕 라오왕'],['凑凑','주주 처우처우'],['太二','태이 타이얼 산채어'],
+  ['海底捞','해저로 하이디라오'],['寿司郎','수사랑 스시로 sushiro'],['蔡澜','채란 차이란'],['裕莲茶楼','유련다루 위롄차러우'],
+  ['很久以前','흔구이전 헌주이첸'],['西塔老太太','서탑노태태 시타라오타이타이'],['野人先生','야인선생 예런셴성 mrwild'],
+  ['外婆家','외파가 와이포자 할머니집'],['桂满陇','계만롱 구이만룽'],['新荣记','신영기 신룽지'],['晶采轩','정채헌 징차이쉬안'],
+  ['南翔','남상 난샹'],['瑞幸','서행 루이싱 luckin'],['爷爷不泡茶','야야불포차'],['阿嬷手作','아마수작'],['茉莉奶白','말리내백'],
+  ['点都德','점도덕 뎬더우더'],['四季民福','사계민복'],['上海姥姥','상해노노'],['人和馆','인화관'],['兰心','난심'],
+  ['福和慧','복화혜'],['甬府','용부'],['泰安门','태안문'],['夜上海','야상해'],['鼎泰丰','정태풍 딘타이펑'],
+  ['小杨生煎','소양생전'],['大壶春','대호춘'],['莱莱小笼','내내소롱'],['佳家汤包','가가탕포'],
+  // 쇼핑몰·지역
+  ['万象城','만상성 완샹청 mixc'],['爱琴海','애금해 아이친하이'],['虹桥南丰城','홍교남풍성 난펑청'],
+  ['环球港','환구항 환추강 글로벌하버'],['美罗城','미라성 메이뤄청 메트로시티'],['正大广场','정대광장 슈퍼브랜드몰'],
+  ['尚嘉中心','상가중심 래비뉴'],['国金中心','국금중심 ifc'],['兴业太古汇','흥업태고회 타이구후이'],
+  ['前滩太古里','전탄태고리'],['来福士','래복사 래플스시티'],['龙之梦','용지몽 룽즈멍'],['大悦城','대열성 조이시티'],
+  ['合生汇','합생회'],['日月光','일월광'],['百联','백련'],['环贸','환무 iapm'],['港汇恒隆','항회항륭'],
+  ['恒隆广场','항륭광장 플라자66'],['静安嘉里','정안가리'],['芮欧百货','예구백화 레엘'],['井亭天地','정정천지'],
+  ['蟠龙天地','반룡천지'],['陆家嘴','육가취'],['新天地','신천지'],['徐家汇','서가회'],['静安寺','정안사'],
+  ['五角场','오각장'],['古北','고북'],
+  // 명소
+  ['豫园','예원 위위안'],['外滩','외탄 와이탄'],['田子坊','전자방'],['武康','무강'],['东方明珠','동방명주'],
+  ['上海中心','상해중심 상하이타워'],['朱家角','주가각'],['七宝','칠보'],['召稼楼','소가루'],['练塘','연당'],
+  ['广富林','광부림'],['辰山','진산'],['世纪公园','세기공원'],['科技馆','과기관 과학기술관'],['自然博物馆','자연박물관'],
+  ['天文馆','천문관'],['海洋公园','해양공원 하이창'],['迪士尼','디즈니 적사니'],['城隍庙','성황묘'],
+  ['思南公馆','사남공관'],['张园','장원'],['上生·新所','상생신소 컬럼비아서클'],['西岸','서안'],['北外滩','북외탄'],
+  ['长风','장풍'],['顾村','고촌'],['大学路','대학로'],['愚园路','우원로'],['安福路','안복로'],
+  ['南京东路','남경동로'],['南京西路','남경서로'],['淮海中路','회해중로'],['古镇','고진'],['上海之鱼','상해지어'],
+  ['九棵树','구과수 나인트리'],['动物园','동물원'],['植物园','식물원'],['博物馆','박물관'],['美术馆','미술관']
+];
+const aliasFor=p=>{const z=(p.zh||'')+(p.mall||'');let o='';for(const[k,a]of KO_HANJA_ALIAS)if(z.includes(k))o+=a;return o};
+const hanInline=(p,cls='han')=>{const zb=brandKey(p);if(!zb||p.ko.toLowerCase().includes(zb.toLowerCase()))return'';return`<span class="${cls}">(${esc(zb)})</span>`};
+
 const scoped=p=>F.scope=='walk'?p.w.walk<=1500:F.scope=='direct'?p.w.walk<=800||p.w.metro||p.w.bus.length:F.scope=='one'?p.w.walk<=800||p.w.t1||p.w.bus.length:true;
 const rank=p=>Math.min(p.w.walk<=1500?p.w.walk/400:99,p.w.metro?p.w.metro.n+p.w.metro.d/400+1:99,p.w.bus.length?p.w.bus[0].n+p.w.bus[0].d/400+2:99,60+p.w.walk/1000);
-const searchBlob=p=>norm(p.ko+p.zh+p.d+p.by+p.why+p.detail+p.addr+p.yt_ch+p.menu.join('')+p.mall+p.feat.join('')+(AREA[p.area]||'')+p.tags.map(t=>TAG_LBL[t]||'').join('')+(p.tags.includes('cafe')?'디저트커피브런치':'')+(p.zh.startsWith('绿茶餐厅')?'녹차식당뤼차그린티':'')+(p.m?'미슐랭'+M_LBL[p.m]:''));
+const searchBlob=p=>norm(p.ko+p.zh+p.d+p.by+p.why+p.detail+p.addr+p.yt_ch+p.menu.join('')+p.mall+p.feat.join('')+(AREA[p.area]||'')+p.tags.map(t=>TAG_LBL[t]||'').join('')+(p.tags.includes('cafe')?'디저트커피브런치':'')+aliasFor(p)+(p.m?'미슐랭'+M_LBL[p.m]:''));
 
 function placesHtml(){
   const q=norm(F.q);
-  const baseAll=PL.filter(p=>(!F.cur||p.cur)&&(!F.mich||!!p.m)&&(!F.fav||!!U.fav[p.key])&&(!F.tag||p.tags.includes(F.tag))&&scoped(p)&&(!q||searchBlob(p).includes(q)));
+  const baseAll=PL.filter(p=>(!F.cur||p.cur)&&(!F.mich||!!p.m)&&(!F.fav||!!U.fav[p.key])&&(!F.tag||p.tags.includes(F.tag))&&scoped(p)&&(!q||(p.sb||searchBlob(p)).includes(q)));
   const areaCnt={all:baseAll.length,pd:0,pw:0,pc:0,pn:0,sub:0};
   for(const p of baseAll)if(p.area in areaCnt)areaCnt[p.area]++;
   let b=F.area=='all'?baseAll:baseAll.filter(p=>p.area==F.area);
@@ -860,8 +898,8 @@ function card(p,extraCnt){
   <button class="pcard-main" data-a="place" data-p="${p.i}">
     <span class="pthumb" style="background:${th.bg};color:${th.c}">${ico(th.ico,26)}</span>
     <span class="pinfo">
-      <span class="zh-line"><span class="zh">${esc(p.zh)}</span>${badges.slice(0,4).join('')}</span>
-      <strong>${done}${esc(p.ko)}${extraCnt>0?` <span class="dup">외 ${extraCnt}곳</span>`:''}</strong>
+      ${badges.length?`<span class="zh-line">${badges.slice(0,4).join('')}</span>`:''}
+      <strong>${done}${esc(p.ko)}${hanInline(p)}${extraCnt>0?` <span class="dup">외 ${extraCnt}곳</span>`:''}</strong>
       <p>${esc(p.why||p.d)}</p>
       ${memo?`<span class="memo-prev">메모: ${esc(memo)}</span>`:''}
       <div>${wayShort(p)}</div>
@@ -871,7 +909,7 @@ function card(p,extraCnt){
 </div>`;
 }
 
-function pin(p,big){L.circleMarker([p.lat,p.lng],{renderer:cv,radius:big?10.5:(p.m?8:6.5),weight:big?3.5:(p.m?2.5:2),color:p.m&&!big?css('ms'):'#fff',fillColor:css(p.c),fillOpacity:1}).bindTooltip((p.m?'★ ':'')+esc(p.ko),{permanent:!!big,direction:'top',offset:[0,-6]}).on('click',()=>go({t:'place',p:p.i})).addTo(pins)}
+function pin(p,big){const zb=brandKey(p),hTxt=(zb&&/[\u4e00-\u9fff]/.test(zb)&&!p.ko.includes(zb))?' ('+esc(zb)+')':'';L.circleMarker([p.lat,p.lng],{renderer:cv,radius:big?10.5:(p.m?8:6.5),weight:big?3.5:(p.m?2.5:2),color:p.m&&!big?css('ms'):'#fff',fillColor:css(p.c),fillOpacity:1}).bindTooltip((p.m?'★ ':'')+esc(p.ko)+hTxt,{permanent:!!big,direction:'top',offset:[0,-6]}).on('click',()=>go({t:'place',p:p.i})).addTo(pins)}
 function hl(pts,c,fit){L.polyline(pts,{renderer:cv,color:'#fff',weight:8.5,interactive:false}).addTo(hi);L.polyline(pts,{renderer:cv,color:c,weight:5,interactive:false}).addTo(hi);if(fit)map.fitBounds(L.latLngBounds(pts).pad(.08),{animate:false})}
 const spotList=(arr,cap=8)=>{const head=arr.slice(0,cap),rest=arr.slice(cap);head.forEach(p=>pin(p));if(!arr.length)return'';let h=`<div class="sp">${head.map(p=>`<button class="${p.c}" data-a="place" data-p="${p.i}">${p.m?'★ ':''}${esc(p.ko)}</button>`).join('')}</div>`;if(rest.length)h+=`<details class="sp-fold"><summary>외 ${rest.length}곳 더 보기 ▾</summary><div class="sp">${rest.map(p=>`<button class="${p.c}" data-a="place" data-p="${p.i}">${p.m?'★ ':''}${esc(p.ko)}</button>`).join('')}</div></details>`;return h};
 
@@ -924,11 +962,11 @@ function vPlace(){
   let mallSec='';
   if(p.c=='m'){
     const inside=mallFood.get(p.zh)||[];
-    if(inside.length)mallSec+=`<h3>이 쇼핑몰 안의 맛집 (${inside.length}곳)</h3>`+inside.map(r=>`<button class="mcard" data-a="place" data-p="${r.i}"><div class="row">${mBadge(r.m)}<b>${esc(r.ko)}</b>${r.fl?`<span class="tg ar">${esc(r.fl)}</span>`:''}${r.ver=='check'?`<span class="tg ver-check">확인 필요</span>`:''}${r.price?`<span class="zh">${esc(r.price)}</span>`:''}</div><p>${esc(r.why||r.d)}</p>${r.menu.length?`<div class="tags">${r.menu.slice(0,3).map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:''}</button>`).join('');
+    if(inside.length)mallSec+=`<h3>이 쇼핑몰 안의 맛집 (${inside.length}곳)</h3>`+inside.map(r=>`<button class="mcard" data-a="place" data-p="${r.i}"><div class="row">${mBadge(r.m)}<b>${esc(r.ko)}</b>${hanInline(r)}${r.fl?`<span class="tg ar">${esc(r.fl)}</span>`:''}${r.ver=='check'?`<span class="tg ver-check">확인 필요</span>`:''}${r.price?`<span class="zh">${esc(r.price)}</span>`:''}</div><p>${esc(r.why||r.d)}</p>${r.menu.length?`<div class="tags">${r.menu.slice(0,3).map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:''}</button>`).join('');
     const inIds=new Set(inside.map(x=>x.i)),inZh=new Set(inside.map(x=>x.zh));
     const nearF=PL.filter(x=>x.c=='f'&&x.cur&&!inIds.has(x.i)&&!inZh.has(x.zh)&&dist(p.lat,p.lng,x.lat,x.lng)<=300).sort((a,b)=>(M_ORD[a.m]??9)-(M_ORD[b.m]??9)||dist(p.lat,p.lng,a.lat,a.lng)-dist(p.lat,p.lng,b.lat,b.lng));
     const uniqNear=[],sn=new Set();for(const r of nearF){if(sn.has(r.zh))continue;sn.add(r.zh);uniqNear.push(r);if(uniqNear.length>=6)break}
-    if(uniqNear.length)mallSec+=`<h3>도보 300m 주변 맛집</h3>`+uniqNear.map(r=>`<button class="mcard" data-a="place" data-p="${r.i}"><div class="row">${mBadge(r.m)}<b>${esc(r.ko)}</b><span class="zh">${mt(dist(p.lat,p.lng,r.lat,r.lng))}</span></div><p>${esc(r.why||r.d)}</p></button>`).join('');
+    if(uniqNear.length)mallSec+=`<h3>도보 300m 주변 맛집</h3>`+uniqNear.map(r=>`<button class="mcard" data-a="place" data-p="${r.i}"><div class="row">${mBadge(r.m)}<b>${esc(r.ko)}</b>${hanInline(r)}<span class="zh">${mt(dist(p.lat,p.lng,r.lat,r.lng))}</span></div><p>${esc(r.why||r.d)}</p></button>`).join('');
   }
 
   if(w.walk<=1500)h+=`<div class="seg"><span class="b bus">도보</span><p>직선 ${mt(w.walk)} (약 ${estMinWalk(w.walk)}분)</p></div>`;
@@ -949,7 +987,7 @@ function vPlace(){
   const myPin=sessionStorage.getItem('sh-my-pin')||'',savedAuthor=localStorage.getItem('sh-author')||'';
   const delHtml=p.isUser?`<div style="margin-top:12px"><button class="btn g" data-a="delopen" style="color:var(--acc)">이 장소 삭제</button><div id="del-box" class="del-box" hidden><small style="font-weight:700">작성 시 입력한 비밀번호를 입력하세요.</small><input id="del-pin" type="password" maxlength="20" autocomplete="off" placeholder="비밀번호 입력" value=""><div class="row"><button class="btn del" data-a="delconf" data-id="${esc(p.uid)}">삭제 확인</button><button class="btn g" data-a="delcancel">취소</button></div><div id="del-msg" class="af-msg err" hidden></div></div></div>`:'';
   const cmtHtml=`<section class="cmt-wrap" aria-label="방문 댓글"><h3>💬 방문 댓글 <span id="cmt-cnt" class="zh"></span></h3><div id="cmt-list" class="cmt-list"><p class="cmt-empty">댓글을 불러오는 중입니다...</p></div><div class="cmt-form"><div class="cmt-row"><input id="cmt-author" type="text" maxlength="40" placeholder="닉네임 (예: 민지엄마)" value="${esc(savedAuthor)}"><input id="cmt-pin" type="password" maxlength="20" autocomplete="off" placeholder="삭제용 비밀번호 (4자리 이상)" value="${esc(myPin)}"></div><textarea id="cmt-body" maxlength="500" placeholder="다녀오신 후기나 팁을 남겨주세요 (모두와 공유됩니다)"></textarea><small class="note" style="margin:0">작성 시 정한 비밀번호로 본인 댓글만 삭제할 수 있습니다.</small><div id="cmt-msg" class="af-msg" hidden></div><button type="button" class="btn sub" id="cmt-sub" data-a="cmtsub" data-k="${esc(p.key)}">댓글 남기기</button></div></section>`;
-  body.innerHTML=`${back}<h2 class="dt-h">${esc(p.ko)}</h2><p class="row" style="margin-top:4px"><span class="tg ar">${AREA_SHORT[p.area]||CAT[p.c]}</span>${p.tags.map(t=>TAG_LBL[t]?`<span class="tg${t=='yt'?' yt':t=='user'?' user':t=='sheet'?' sheet':''}">${TAG_LBL[t]}</span>`:'').join('')}<span class="zh" style="font-size:14px">${esc(p.zh)}</span></p>${verBanner}${recHtml}<div class="row" style="margin:10px 0"><a class="btn" target="_blank" rel="noopener" href="https://uri.amap.com/marker?position=${p.lng},${p.lat}&name=${nm}&coordinate=wgs84&callnative=1">가오더 지도</a><a class="btn dp" target="_blank" rel="noopener" href="https://www.dianping.com/search/keyword/1/0_${nm}">다중뎬핑</a><button class="btn g" data-a="copy" data-t="${esc(p.zh)}">이름 복사</button><button class="btn ${isFav?'on-fav':'g'}" data-a="fav" data-k="${esc(p.key)}">${isFav?'♥ 찜됨':'♡ 찜'}</button><button class="btn ${isDone?'on-done':'g'}" data-a="done" data-k="${esc(p.key)}">${isDone?'✓ 가봄':'가봄'}</button></div><div class="memo-box"><input id="pmemo" type="text" data-k="${esc(p.key)}" value="${esc(memo)}" placeholder="내 메모 남기기 (브라우저 자동 저장)"><small id="pmemo-st">현재 기기에만 저장됩니다.</small></div>${delHtml}${cmtHtml}${mallSec}<h3>${esc(homeName())}에서 가는 길</h3>${h}`+SRC;
+  body.innerHTML=`${back}<h2 class="dt-h">${esc(p.ko)}${hanInline(p,'han-h')}</h2><p class="row" style="margin-top:4px"><span class="tg ar">${AREA_SHORT[p.area]||CAT[p.c]}</span>${p.tags.map(t=>TAG_LBL[t]?`<span class="tg${t=='yt'?' yt':t=='user'?' user':t=='sheet'?' sheet':''}">${TAG_LBL[t]}</span>`:'').join('')}${p.zh!==brandKey(p)?`<span class="zh" style="font-size:13px">${esc(p.zh)}</span>`:''}</p>${verBanner}${recHtml}<div class="row" style="margin:10px 0"><a class="btn" target="_blank" rel="noopener" href="https://uri.amap.com/marker?position=${p.lng},${p.lat}&name=${nm}&coordinate=wgs84&callnative=1">가오더 지도</a><a class="btn dp" target="_blank" rel="noopener" href="https://www.dianping.com/search/keyword/1/0_${nm}">다중뎬핑</a><button class="btn g" data-a="copy" data-t="${esc(p.zh)}">이름 복사</button><button class="btn ${isFav?'on-fav':'g'}" data-a="fav" data-k="${esc(p.key)}">${isFav?'♥ 찜됨':'♡ 찜'}</button><button class="btn ${isDone?'on-done':'g'}" data-a="done" data-k="${esc(p.key)}">${isDone?'✓ 가봄':'가봄'}</button></div><div class="memo-box"><input id="pmemo" type="text" data-k="${esc(p.key)}" value="${esc(memo)}" placeholder="내 메모 남기기 (브라우저 자동 저장)"><small id="pmemo-st">현재 기기에만 저장됩니다.</small></div>${delHtml}${cmtHtml}${mallSec}<h3>${esc(homeName())}에서 가는 길</h3>${h}`+SRC;
   map.fitBounds(L.latLngBounds(pts).pad(.14),{animate:false,maxZoom:15});
   if(commentCache.has(p.key))renderComments(p.key);
   loadPlaceComments(p.key);
@@ -1208,7 +1246,7 @@ function find(){
   for(const x of idx){let s=99;if(x.k=='s'&&al.includes(x.zh))s=-1;else for(const a of x.a){const i=a.indexOf(v);if(i<0)continue;s=Math.min(s,a==v?0:i==0?1:3)}if(x.g?.some(a=>a.startsWith(v)))s=Math.min(s,2);if(s<99)stRes.push([s+x.w*.5+Math.min(x.zh.length,20)/100,x])}
   const topSt=stRes.sort((a,b)=>a[0]-b[0]).slice(0,5).map(x=>({type:'st',x:x[1]}));
   const plRes=[];
-  for(const p of PL){if(!p.cur)continue;if(searchBlob(p).includes(v)){const s=norm(p.ko).includes(v)?0:norm(p.zh).includes(v)?1:2;plRes.push([s,p])}}
+  for(const p of PL){if(!p.cur)continue;if((p.sb||searchBlob(p)).includes(v)){const s=norm(p.ko).includes(v)?0:norm(p.zh).includes(v)?1:2;plRes.push([s,p])}}
   const topPl=plRes.sort((a,b)=>a[0]-b[0]).slice(0,6).map(x=>({type:'pl',p:x[1]}));
   res=[...topSt,...topPl];on=0;
   let html='';
