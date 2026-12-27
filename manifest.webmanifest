@@ -1,12 +1,12 @@
 {
-  "name": "상하이 동네 노선도",
-  "short_name": "상하이 노선도",
+  "name": "엄마 오늘 어디가? (상하이)",
+  "short_name": "엄마 어디가?",
   "description": "상하이 대중교통·쇼핑몰·맛집·미슐랭·유튜버 추천 명소 지도",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0b4f4a",
-  "theme_color": "#0b4f4a",
+  "theme_color": "#007763",
   "icons": [
     {
       "src": "icon-192.png",
