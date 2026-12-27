@@ -321,7 +321,7 @@ dialog .dlg-big{width:100%;height:44px;border-radius:12px;background:var(--soft)
 <header id="topbar">
   <button class="brand" data-a="home" aria-label="처음 화면으로">
     <svg width="30" height="30" viewBox="0 0 36 36"><path fill="#00816a" d="M1 10L12 5V30L1 35ZM23 10L35 5V30L23 35Z"/><path fill="#63c6a2" d="M12 5L23 10V35L12 30Z"/><path fill="#ff7359" stroke="#fff" stroke-width="1.6" d="M19 22Q1 1 19 1Q37 1 19 22"/><circle cx="19" cy="9" r="3.3" fill="#fff"/></svg>
-    <span>상하이 어디가지?</span><small>v8</small>
+    <span>상하이 어디가지?</span><small>v9</small>
   </button>
   <div class="tbar-r">
     <button class="tb-btn" id="hdr-fav" data-a="hdrfav" aria-label="찜한 장소"></button>
@@ -711,7 +711,7 @@ function path(p){const{D,P,N}=H.dj;let b=null;for(const[j,d]of p.st)for(const e 
 
 // UI 헬퍼
 const sY=i=>`${esc(yk(ST[i]))} <span class="zh">${esc(ST[i][0])}</span>`,sN=i=>`${esc(kS(ST[i]))} <span class="zh">${esc(ST[i][0])}</span>`,bN=i=>`${esc(koS(SP[i]))} <span class="zh">${esc(SP[i][0])}</span>`;
-const SRC=`<details class="src"><summary>데이터 출처와 기준</summary><p>노선·정류장·기본 위치는 OpenStreetMap(ODbL)과 가오더 지도 노선도를 대조했고, 주요 명소·한식당 좌표는 OSM/단지 경계 기준으로 보정했습니다.</p><p><b>후기·출처 원칙</b>: 기계적으로 반복 생성한 후기 문구는 모두 제거했으며, 확인된 매체·유튜버 영상·공식 발표(미슐랭 2026 등)의 <b>실제 출처 링크</b>를 상세 화면에 표시합니다. 미확인 식당은 <b>영업 확인 필요</b> 또는 <b>업소록 확인</b> 뱃지로 구분합니다.</p><p><b>지도 모드</b>: 기본(오프라인 벡터), 일반(OpenStreetMap), 위성(Esri World Imagery).</p><p><b>다중뎬핑·방문 댓글</b>: 상세 화면의 <b>다중뎬핑</b> 버튼은 해당 상호명으로 상하이 다중뎬핑 검색 페이지를 엽니다(실시간 평점 자동 수집 없음). <b>방문 댓글</b>은 Supabase 공용 DB에 저장되어 모두에게 보이며, 작성·삭제 시 모임 비밀번호(서버 bcrypt 검증)가 필요합니다.</p><p><b>사용자 추가·구글 시트</b>: <b>+ 추가</b>와 <b>시트·CSV</b>는 Supabase 공용 DB 및 구글 시트와 연동되며, 수정·삭제 시 모임 비밀번호(서버 bcrypt 검증)가 필요합니다.</p><p>거리·소요시간(약 N분)은 직선거리와 정거장 수 기반 추정치입니다. 찜·가봄·내 메모는 현재 브라우저에 저장됩니다.</p></details>`;
+const SRC=`<details class="src"><summary>데이터 출처와 기준</summary><p>노선·정류장·기본 위치는 OpenStreetMap(ODbL)과 가오더 지도 노선도를 대조했고, 주요 명소·한식당 좌표는 OSM/단지 경계 기준으로 보정했습니다.</p><p><b>후기·출처 원칙</b>: 기계적으로 반복 생성한 후기 문구는 모두 제거했으며, 확인된 매체·유튜버 영상·공식 발표(미슐랭 2026 등)의 <b>실제 출처 링크</b>를 상세 화면에 표시합니다. 미확인 식당은 <b>영업 확인 필요</b> 또는 <b>업소록 확인</b> 뱃지로 구분합니다.</p><p><b>지도 모드</b>: 기본(오프라인 벡터), 일반(OpenStreetMap), 위성(Esri World Imagery).</p><p><b>다중뎬핑·방문 댓글</b>: 상세 화면의 <b>다중뎬핑</b> 버튼은 해당 상호명으로 상하이 다중뎬핑 검색 페이지를 엽니다(실시간 평점 자동 수집 없음). <b>방문 댓글</b>은 Supabase 공용 DB에 저장되어 모두에게 보이며, 작성 시 본인이 정한 개인 비밀번호(서버 bcrypt 암호화)로 본인 댓글만 삭제할 수 있습니다.</p><p><b>사용자 추가·구글 시트</b>: <b>+ 추가</b>로 등록한 장소 역시 작성자가 정한 개인 비밀번호로 본인 글만 삭제할 수 있으며, <b>시트·CSV</b> 설정·일괄 업로드는 관리자 비밀번호(서버 bcrypt 검증)로 보호됩니다.</p><p>거리·소요시간(약 N분)은 직선거리와 정거장 수 기반 추정치입니다. 찜·가봄·내 메모는 현재 브라우저에 저장됩니다.</p></details>`;
 
 function thumbFor(p){
   if(p.tags.includes('kr'))return{bg:'#ffede4',c:'#e45e3e',ico:'food'};
@@ -946,9 +946,9 @@ function vPlace(){
   else h+='<p class="note">집 근처에서 환승 없이 가는 버스는 자료에 없습니다.</p>';
 
   const nm=encodeURIComponent(p.zh),isFav=!!U.fav[p.key],isDone=!!U.done[p.key],memo=U.memo[p.key]||'';
-  const savedPin=sessionStorage.getItem('sh-pin')||'',savedAuthor=localStorage.getItem('sh-author')||'';
-  const delHtml=p.isUser?`<div style="margin-top:12px"><button class="btn g" data-a="delopen" style="color:var(--acc)">이 장소 삭제</button><div id="del-box" class="del-box" hidden><small style="font-weight:700">삭제하려면 모임 비밀번호를 입력하세요.</small><input id="del-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="비밀번호 4자리" value="${esc(savedPin)}"><div class="row"><button class="btn del" data-a="delconf" data-id="${esc(p.uid)}">삭제 확인</button><button class="btn g" data-a="delcancel">취소</button></div><div id="del-msg" class="af-msg err" hidden></div></div></div>`:'';
-  const cmtHtml=`<section class="cmt-wrap" aria-label="방문 댓글"><h3>💬 방문 댓글 <span id="cmt-cnt" class="zh"></span></h3><div id="cmt-list" class="cmt-list"><p class="cmt-empty">댓글을 불러오는 중입니다...</p></div><div class="cmt-form"><div class="cmt-row"><input id="cmt-author" type="text" maxlength="40" placeholder="닉네임 (예: 민지엄마)" value="${esc(savedAuthor)}"><input id="cmt-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="모임 비밀번호 4자리" value="${esc(savedPin)}"></div><textarea id="cmt-body" maxlength="500" placeholder="다녀오신 후기나 팁을 남겨주세요 (모두와 공유됩니다)"></textarea><div id="cmt-msg" class="af-msg" hidden></div><button type="button" class="btn sub" id="cmt-sub" data-a="cmtsub" data-k="${esc(p.key)}">댓글 남기기</button></div></section>`;
+  const myPin=sessionStorage.getItem('sh-my-pin')||'',savedAuthor=localStorage.getItem('sh-author')||'';
+  const delHtml=p.isUser?`<div style="margin-top:12px"><button class="btn g" data-a="delopen" style="color:var(--acc)">이 장소 삭제</button><div id="del-box" class="del-box" hidden><small style="font-weight:700">작성 시 입력한 비밀번호를 입력하세요.</small><input id="del-pin" type="password" maxlength="20" autocomplete="off" placeholder="비밀번호 입력" value=""><div class="row"><button class="btn del" data-a="delconf" data-id="${esc(p.uid)}">삭제 확인</button><button class="btn g" data-a="delcancel">취소</button></div><div id="del-msg" class="af-msg err" hidden></div></div></div>`:'';
+  const cmtHtml=`<section class="cmt-wrap" aria-label="방문 댓글"><h3>💬 방문 댓글 <span id="cmt-cnt" class="zh"></span></h3><div id="cmt-list" class="cmt-list"><p class="cmt-empty">댓글을 불러오는 중입니다...</p></div><div class="cmt-form"><div class="cmt-row"><input id="cmt-author" type="text" maxlength="40" placeholder="닉네임 (예: 민지엄마)" value="${esc(savedAuthor)}"><input id="cmt-pin" type="password" maxlength="20" autocomplete="off" placeholder="삭제용 비밀번호 (4자리 이상)" value="${esc(myPin)}"></div><textarea id="cmt-body" maxlength="500" placeholder="다녀오신 후기나 팁을 남겨주세요 (모두와 공유됩니다)"></textarea><small class="note" style="margin:0">작성 시 정한 비밀번호로 본인 댓글만 삭제할 수 있습니다.</small><div id="cmt-msg" class="af-msg" hidden></div><button type="button" class="btn sub" id="cmt-sub" data-a="cmtsub" data-k="${esc(p.key)}">댓글 남기기</button></div></section>`;
   body.innerHTML=`${back}<h2 class="dt-h">${esc(p.ko)}</h2><p class="row" style="margin-top:4px"><span class="tg ar">${AREA_SHORT[p.area]||CAT[p.c]}</span>${p.tags.map(t=>TAG_LBL[t]?`<span class="tg${t=='yt'?' yt':t=='user'?' user':t=='sheet'?' sheet':''}">${TAG_LBL[t]}</span>`:'').join('')}<span class="zh" style="font-size:14px">${esc(p.zh)}</span></p>${verBanner}${recHtml}<div class="row" style="margin:10px 0"><a class="btn" target="_blank" rel="noopener" href="https://uri.amap.com/marker?position=${p.lng},${p.lat}&name=${nm}&coordinate=wgs84&callnative=1">가오더 지도</a><a class="btn dp" target="_blank" rel="noopener" href="https://www.dianping.com/search/keyword/1/0_${nm}">다중뎬핑</a><button class="btn g" data-a="copy" data-t="${esc(p.zh)}">이름 복사</button><button class="btn ${isFav?'on-fav':'g'}" data-a="fav" data-k="${esc(p.key)}">${isFav?'♥ 찜됨':'♡ 찜'}</button><button class="btn ${isDone?'on-done':'g'}" data-a="done" data-k="${esc(p.key)}">${isDone?'✓ 가봄':'가봄'}</button></div><div class="memo-box"><input id="pmemo" type="text" data-k="${esc(p.key)}" value="${esc(memo)}" placeholder="내 메모 남기기 (브라우저 자동 저장)"><small id="pmemo-st">현재 기기에만 저장됩니다.</small></div>${delHtml}${cmtHtml}${mallSec}<h3>${esc(homeName())}에서 가는 길</h3>${h}`+SRC;
   map.fitBounds(L.latLngBounds(pts).pad(.14),{animate:false,maxZoom:15});
   if(commentCache.has(p.key))renderComments(p.key);
@@ -989,21 +989,20 @@ function renderComments(key){
   const rows=commentCache.get(key)||[];
   if(cnt)cnt.textContent=rows.length?`${rows.length}개`:'';
   if(!rows.length){list.innerHTML='<p class="cmt-empty">아직 댓글이 없어요. 첫 방문 후기를 남겨보세요!</p>';return}
-  const savedPin=sessionStorage.getItem('sh-pin')||'';
-  list.innerHTML=rows.map(r=>`<div class="cmt-item" data-cid="${esc(r.id)}"><div class="cmt-hd"><b>${esc(r.author||'익명')}</b><span class="cmt-dt">${fmtDt(r.created_at)}</span><button type="button" class="cmt-del-btn" data-a="cmtdelopen" data-cid="${esc(r.id)}">삭제</button></div><p class="cmt-body">${esc(r.body)}</p><div id="cdel-${esc(r.id)}" class="del-box" hidden><small style="font-weight:700">삭제하려면 모임 비밀번호를 입력하세요.</small><input id="cdel-pin-${esc(r.id)}" type="password" inputmode="numeric" autocomplete="off" placeholder="비밀번호 4자리" value="${esc(savedPin)}"><div class="row"><button type="button" class="btn del" data-a="cmtdelconf" data-cid="${esc(r.id)}" data-k="${esc(key)}">삭제 확인</button><button type="button" class="btn g" data-a="cmtdelcancel" data-cid="${esc(r.id)}">취소</button></div><div id="cdel-msg-${esc(r.id)}" class="af-msg err" hidden></div></div></div>`).join('');
+  list.innerHTML=rows.map(r=>`<div class="cmt-item" data-cid="${esc(r.id)}"><div class="cmt-hd"><b>${esc(r.author||'익명')}</b><span class="cmt-dt">${fmtDt(r.created_at)}</span><button type="button" class="cmt-del-btn" data-a="cmtdelopen" data-cid="${esc(r.id)}">삭제</button></div><p class="cmt-body">${esc(r.body)}</p><div id="cdel-${esc(r.id)}" class="del-box" hidden><small style="font-weight:700">작성 시 입력한 비밀번호를 입력하세요.</small><input id="cdel-pin-${esc(r.id)}" type="password" maxlength="20" autocomplete="off" placeholder="비밀번호 입력" value=""><div class="row"><button type="button" class="btn del" data-a="cmtdelconf" data-cid="${esc(r.id)}" data-k="${esc(key)}">삭제 확인</button><button type="button" class="btn g" data-a="cmtdelcancel" data-cid="${esc(r.id)}">취소</button></div><div id="cdel-msg-${esc(r.id)}" class="af-msg err" hidden></div></div></div>`).join('');
 }
 const setCmtMsg=(txt,err)=>{const m=$('cmt-msg');if(!m)return;m.hidden=false;m.className='af-msg '+(err?'err':'ok');m.textContent=txt};
 async function submitComment(key){
   const author=($('cmt-author')?.value||'').trim(),pin=($('cmt-pin')?.value||'').trim(),bodyTxt=($('cmt-body')?.value||'').trim();
   if(!bodyTxt)return setCmtMsg('댓글 내용을 입력해 주세요.',true);
-  if(!pin)return setCmtMsg('모임 비밀번호를 입력해 주세요.',true);
+  if(pin.length<4)return setCmtMsg('삭제용 비밀번호를 4자리 이상 입력해 주세요.',true);
   if(author)try{localStorage.setItem('sh-author',author)}catch{}
   const btn=$('cmt-sub');if(btn){btn.disabled=true;btn.textContent='등록 중...'}
   try{
     const res=await fetch(`${SB_URL}/rest/v1/rpc/add_place_comment`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_pin:pin,p_place_key:key,p_author:author||'익명',p_body:bodyTxt})});
     const txt=await res.text();
-    if(!res.ok)return setCmtMsg(txt.includes('INVALID_PIN')?'비밀번호가 올바르지 않습니다.':'등록 실패: '+txt.slice(0,100),true);
-    sessionStorage.setItem('sh-pin',pin);
+    if(!res.ok)return setCmtMsg(txt.includes('INVALID_PIN_LENGTH')?'삭제용 비밀번호를 4~20자로 입력해 주세요.':'등록 실패: '+txt.slice(0,100),true);
+    sessionStorage.setItem('sh-my-pin',pin);
     const row=JSON.parse(txt);
     const prev=commentCache.get(key)||[];
     const next=[row,...prev];
@@ -1021,8 +1020,7 @@ async function confirmDeleteComment(cid,key){
   try{
     const res=await fetch(`${SB_URL}/rest/v1/rpc/delete_place_comment`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_pin:pin,p_id:cid})});
     const txt=await res.text();
-    if(!res.ok)return showErr(txt.includes('INVALID_PIN')?'비밀번호가 올바르지 않습니다.':'삭제 실패: '+txt.slice(0,100));
-    sessionStorage.setItem('sh-pin',pin);
+    if(!res.ok)return showErr(txt.includes('INVALID_PIN')?'비밀번호가 일치하지 않습니다. (작성 시 설정한 비밀번호)':'삭제 실패: '+txt.slice(0,100));
     const next=(commentCache.get(key)||[]).filter(r=>r.id!==cid);
     commentCache.set(key,next);
     if(next.length)commentCnt.set(key,next.length);else commentCnt.delete(key);
@@ -1032,7 +1030,7 @@ async function confirmDeleteComment(cid,key){
 
 function vAdd(){
   const malls=PL.filter(x=>x.c=='m'&&x.cur&&!x.isUser&&!x.isSheet).sort((a,b)=>a.ko.localeCompare(b.ko,'ko'));
-  const savedPin=sessionStorage.getItem('sh-pin')||'';
+  const myPin=sessionStorage.getItem('sh-my-pin')||'';
   body.innerHTML=`${back}<h2 class="dt-h">새 장소 추가</h2><p class="note">추가한 장소는 접속한 모든 사람과 실시간으로 공유됩니다. <b>지도를 클릭</b>하거나 <b>입점 쇼핑몰</b>을 선택하세요.</p>
 <div class="aform" id="aform">
   <div class="fld"><label>분류 *</label><div class="cat-sw"><button type="button" data-a="afcat" data-v="f" aria-pressed="${addCat=='f'}">맛집</button><button type="button" data-a="afcat" data-v="m" aria-pressed="${addCat=='m'}">쇼핑</button><button type="button" data-a="afcat" data-v="s" aria-pressed="${addCat=='s'}">명소</button></div></div>
@@ -1047,7 +1045,7 @@ function vAdd(){
   <div class="fld"><label for="af-pros">장점 (줄바꿈/쉼표 구분, 선택)</label><textarea id="af-pros" placeholder="예: 맵지 않고 순함&#10;유모차 편함"></textarea></div>
   <div class="fld"><label for="af-cons">유의할 점 (줄바꿈/쉼표 구분, 선택)</label><textarea id="af-cons" placeholder="예: 주말 저녁 대기 김"></textarea></div>
   <div class="fld"><label for="af-tip">방문 팁 (선택)</label><input id="af-tip" type="text" maxlength="300" placeholder="예: 11시 반 이전 도착 추천"></div>
-  <div class="fld"><label for="af-pin">모임 비밀번호 *</label><input id="af-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="비밀번호 4자리" value="${esc(savedPin)}"></div>
+  <div class="fld"><label for="af-pin">삭제용 개인 비밀번호 * (4자리 이상)</label><input id="af-pin" type="password" maxlength="20" autocomplete="off" placeholder="본인이 정할 비밀번호 (예: 1234)" value="${esc(myPin)}"><small class="note" style="margin:3px 0 0;display:block">작성 시 정한 비밀번호로 본인 글만 삭제할 수 있습니다.</small></div>
   <div id="af-msg" class="af-msg" hidden></div>
   <button type="button" class="btn sub" id="af-sub" data-a="afsubmit">등록하기</button>
 </div>`+SRC;
@@ -1059,14 +1057,14 @@ async function submitAddPlace(){
   const koVal=$('af-ko').value.trim(),zhVal=$('af-zh').value.trim()||koVal,pin=$('af-pin').value.trim();
   if(!koVal)return setAfMsg('한글 이름을 입력해 주세요.',true);
   if(!pickPt)return setAfMsg('지도를 클릭하거나 입점 쇼핑몰을 선택해 주세요.',true);
-  if(!pin)return setAfMsg('모임 비밀번호를 입력해 주세요.',true);
+  if(pin.length<4)return setAfMsg('삭제용 비밀번호를 4자리 이상 입력해 주세요.',true);
   const btn=$('af-sub');btn.disabled=true;btn.textContent='등록 중...';
   const detail=$('af-detail').value.trim();
   try{
     const res=await fetch(`${SB_URL}/rest/v1/rpc/add_user_place`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_pin:pin,p_cat:addCat,p_ko:koVal,p_zh:zhVal,p_lat:pickPt[0],p_lng:pickPt[1],p_area:$('af-area').value,p_tags:[...addTags],p_author:$('af-author').value.trim(),p_price:$('af-price').value.trim(),p_mall:$('af-mall').value,p_fl:$('af-fl').value.trim(),p_why:detail.slice(0,180),p_detail:detail,p_menu:splitList($('af-menu').value),p_pros:splitList($('af-pros').value),p_cons:splitList($('af-cons').value),p_tip:$('af-tip').value.trim()})});
     const txt=await res.text();
-    if(!res.ok)return setAfMsg(txt.includes('INVALID_PIN')?'비밀번호가 올바르지 않습니다.':'등록 실패: '+txt.slice(0,120),true);
-    sessionStorage.setItem('sh-pin',pin);
+    if(!res.ok)return setAfMsg(txt.includes('INVALID_PIN_LENGTH')?'삭제용 비밀번호를 4~20자로 입력해 주세요.':'등록 실패: '+txt.slice(0,120),true);
+    sessionStorage.setItem('sh-my-pin',pin);
     const p=rowToPlace(JSON.parse(txt),PL.length);
     PL.push(p);recomputeMallFood();pickPt=null;clearPickMarker();addTags.clear();go({t:'place',p:p.i});
   }catch{setAfMsg('네트워크 오류가 발생했습니다.',true)}
@@ -1078,18 +1076,18 @@ async function confirmDeletePlace(id){
   try{
     const res=await fetch(`${SB_URL}/rest/v1/rpc/delete_user_place`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_pin:pin,p_id:id})});
     const txt=await res.text();
-    if(!res.ok)return showErr(txt.includes('INVALID_PIN')?'비밀번호가 올바르지 않습니다.':'삭제 실패: '+txt.slice(0,100));
-    sessionStorage.setItem('sh-pin',pin);PL=PL.filter(x=>x.uid!==id).map((x,idx)=>{x.i=idx;return x});recomputeMallFood();go({t:'home'});
+    if(!res.ok)return showErr(txt.includes('INVALID_PIN')?'비밀번호가 일치하지 않습니다. (작성 시 설정한 비밀번호)':'삭제 실패: '+txt.slice(0,100));
+    PL=PL.filter(x=>x.uid!==id).map((x,idx)=>{x.i=idx;return x});recomputeMallFood();go({t:'home'});
   }catch{showErr('네트워크 오류가 발생했습니다.')}
 }
 
 function vSync(){
-  const savedPin=sessionStorage.getItem('sh-pin')||'';
+  const savedPin=sessionStorage.getItem('sh-admin-pin')||'';
   const stTxt=sheetStatus=='ok'?`연동 완료 · 시트 장소 ${sheetCount}곳 불러옴`:sheetStatus=='private'?'시트가 비공개 상태이거나 접근이 차단되었습니다. 구글 시트 [공유 → 링크가 있는 모든 사용자(뷰어)] 설정 후 다시 시도하세요.':sheetStatus=='empty'?'연동된 구글 시트 주소가 없습니다.':'연동 상태 확인 중...';
   const stCls=sheetStatus=='ok'?'ok':sheetStatus=='private'?'warn':'';
   body.innerHTML=`${back}<h2 class="dt-h">시트 연동 · CSV 관리</h2><p class="note">구글 시트나 엑셀(CSV)로 여러 장소를 한꺼번에 업데이트할 수 있습니다.</p>
-<div class="sy-card"><h3>1. 구글 시트 자동 연동</h3><div class="sy-st ${stCls}">${esc(stTxt)}</div><input id="sy-url" type="text" placeholder="구글 시트 주소 또는 CSV URL" value="${esc(sheetUrl)}"><input id="sy-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="설정 저장 시 모임 비밀번호 4자리" value="${esc(savedPin)}"><div class="row"><button class="btn" data-a="sysave">연동 저장</button><button class="btn g" data-a="syreload">지금 불러오기</button></div><div id="sy-msg" class="af-msg" hidden></div><p class="note" style="margin:0">구글 시트 우측 상단 <b>공유 → 일반 액세스 → 링크가 있는 모든 사용자(뷰어)</b> 설정 시 자동 반영됩니다.</p></div>
-<div class="sy-card"><h3>2. CSV 일괄 업로드 · 내보내기</h3><div class="row"><button class="btn g" data-a="csvtpl">CSV 템플릿 받기</button><button class="btn g" data-a="csvexp">직접추가 백업(CSV)</button></div><input id="sy-file" type="file" accept=".csv,text/csv"><div id="sy-prev" class="note" style="margin:0">UTF-8 CSV 파일을 선택하세요(최대 200곳).</div><input id="sy-bpin" type="password" inputmode="numeric" autocomplete="off" placeholder="일괄 등록 시 모임 비밀번호 4자리" value="${esc(savedPin)}"><button class="btn sub" data-a="csvup">CSV 일괄 등록하기</button><div id="sy-bmsg" class="af-msg" hidden></div></div>
+<div class="sy-card"><h3>1. 구글 시트 자동 연동</h3><div class="sy-st ${stCls}">${esc(stTxt)}</div><input id="sy-url" type="text" placeholder="구글 시트 주소 또는 CSV URL" value="${esc(sheetUrl)}"><input id="sy-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="설정 저장 시 관리자 비밀번호" value="${esc(savedPin)}"><div class="row"><button class="btn" data-a="sysave">연동 저장</button><button class="btn g" data-a="syreload">지금 불러오기</button></div><div id="sy-msg" class="af-msg" hidden></div><p class="note" style="margin:0">구글 시트 우측 상단 <b>공유 → 일반 액세스 → 링크가 있는 모든 사용자(뷰어)</b> 설정 시 자동 반영됩니다.</p></div>
+<div class="sy-card"><h3>2. CSV 일괄 업로드 · 내보내기</h3><div class="row"><button class="btn g" data-a="csvtpl">CSV 템플릿 받기</button><button class="btn g" data-a="csvexp">직접추가 백업(CSV)</button></div><input id="sy-file" type="file" accept=".csv,text/csv"><div id="sy-prev" class="note" style="margin:0">UTF-8 CSV 파일을 선택하세요(최대 200곳).</div><input id="sy-bpin" type="password" inputmode="numeric" autocomplete="off" placeholder="일괄 등록 시 관리자 비밀번호" value="${esc(savedPin)}"><button class="btn sub" data-a="csvup">CSV 일괄 등록하기</button><div id="sy-bmsg" class="af-msg" hidden></div></div>
 <div class="sy-card"><h3>3. Supabase 웹 엑셀 편집</h3><p class="note" style="margin:0">관리자는 Supabase Table Editor에서 엑셀처럼 추가·수정·CSV 가져오기를 할 수 있습니다.</p><a class="btn g" target="_blank" rel="noopener" href="${SB_EDITOR_URL}">Supabase Table Editor 열기 ↗</a></div>`+SRC;
 }
 function downloadCsv(filename,rows){
@@ -1102,8 +1100,8 @@ async function saveSheetSetting(){
   if(!pin)return show('비밀번호를 입력해 주세요.',true);
   try{
     const res=await fetch(`${SB_URL}/rest/v1/rpc/set_app_setting`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_pin:pin,p_key:'gsheet_csv_url',p_value:url})});
-    const txt=await res.text();if(!res.ok)return show(txt.includes('INVALID_PIN')?'비밀번호가 올바르지 않습니다.':'저장 실패: '+txt.slice(0,100),true);
-    sessionStorage.setItem('sh-pin',pin);show('연동 주소를 저장했습니다.',false);await loadSheetPlaces(url);
+    const txt=await res.text();if(!res.ok)return show(txt.includes('INVALID_PIN')?'관리자 비밀번호가 올바르지 않습니다.':'저장 실패: '+txt.slice(0,100),true);
+    sessionStorage.setItem('sh-admin-pin',pin);show('연동 주소를 저장했습니다.',false);await loadSheetPlaces(url);
   }catch{show('네트워크 오류가 발생했습니다.',true)}
 }
 async function uploadCsvBatch(){
@@ -1112,8 +1110,8 @@ async function uploadCsvBatch(){
   if(!pin)return show('비밀번호를 입력해 주세요.',true);
   try{
     const res=await fetch(`${SB_URL}/rest/v1/rpc/bulk_add_user_places`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_pin:pin,p_rows:csvParsed.slice(0,200)})});
-    const txt=await res.text();if(!res.ok)return show(txt.includes('INVALID_PIN')?'비밀번호가 올바르지 않습니다.':'일괄 등록 실패: '+txt.slice(0,100),true);
-    const inserted=JSON.parse(txt);sessionStorage.setItem('sh-pin',pin);csvParsed=[];await loadUserPlaces();show(`${inserted.length}곳을 일괄 등록했습니다!`,false);
+    const txt=await res.text();if(!res.ok)return show(txt.includes('INVALID_PIN')?'관리자 비밀번호가 올바르지 않습니다.':'일괄 등록 실패: '+txt.slice(0,100),true);
+    const inserted=JSON.parse(txt);sessionStorage.setItem('sh-admin-pin',pin);csvParsed=[];await loadUserPlaces();show(`${inserted.length}곳을 일괄 등록했습니다!`,false);
   }catch{show('네트워크 오류가 발생했습니다.',true)}
 }
 function openOriginDlg(){
