@@ -27,8 +27,10 @@ a{color:inherit}
 #app{display:grid;grid-template-columns:440px minmax(0,1fr);height:100%}
 #side{display:flex;flex-direction:column;height:100%;overflow:hidden;border-inline-end:1px solid var(--line)}
 header{background:var(--head);color:var(--headink);padding:16px 20px 14px;position:relative;z-index:5}
-h1{font-size:28px;line-height:1.15;font-weight:700;margin-bottom:10px;display:flex;align-items:baseline;gap:8px}
-h1 small{font-size:13px;font-weight:500;opacity:.78}
+h1{font-size:24px;line-height:1.15;font-weight:700;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1 small{font-size:12px;font-weight:500;opacity:.78}
+.add-btn{flex:none;height:34px;padding:0 11px;border-radius:17px;background:#ffffff2e;color:#fff;font-size:13px;font-weight:700;white-space:nowrap;border:1px solid #ffffff44}
+.add-btn:hover{background:#ffffff4a}
 .qwrap{position:relative}
 #q{width:100%;height:46px;border:0;border-radius:8px;padding:0 14px;background:#fff;color:#10201f;font-size:15px}
 #q::placeholder{color:#5c6d6a}
@@ -172,7 +174,30 @@ h3{font-size:15px;margin:18px 0 8px}
 .tgl[data-tag=kr][aria-pressed=true]{background:#1f5fc4;border-color:#1f5fc4;color:#fff}
 .tgl[data-tag=cafe][aria-pressed=true]{background:#9e5b24;border-color:#9e5b24;color:#fff}
 .tgl[data-tag=yt][aria-pressed=true]{background:#c92a2a;border-color:#c92a2a;color:#fff}
+.tgl[data-tag=user][aria-pressed=true]{background:#0b7285;border-color:#0b7285;color:#fff}
+.tg.user{background:light-dark(#e3f5f8,#113038);color:light-dark(#0b6374,#7ed8eb)}
 .tgl.rst{color:var(--acc);border-color:var(--acc);background:transparent}
+.pick-msg{position:absolute;top:58px;left:12px;z-index:1000;background:#0b4f4af0;color:#fff;font-size:13px;font-weight:600;padding:7px 12px;border-radius:8px;box-shadow:0 4px 12px #0003;pointer-events:none}
+.aform{display:grid;gap:10px;margin-top:10px}
+.aform .fld label{display:block;font-size:12px;font-weight:700;color:var(--mute);margin-bottom:4px}
+.aform input[type=text],.aform input[type=password],.aform select,.aform textarea{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:9px 10px;font:inherit;font-size:14px}
+.aform textarea{min-height:66px;resize:vertical}
+.aform .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.aform .cat-sw{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.aform .cat-sw button{height:38px;border-radius:8px;background:var(--soft);text-align:center;font-size:14px;font-weight:600;color:var(--mute);border:1px solid var(--line)}
+.aform .cat-sw button[aria-pressed=true]{color:#fff;border-color:transparent}
+.aform .cat-sw button[data-v=f][aria-pressed=true]{background:var(--f)}
+.aform .cat-sw button[data-v=m][aria-pressed=true]{background:var(--m)}
+.aform .cat-sw button[data-v=s][aria-pressed=true]{background:var(--s)}
+.af-pos{font-size:13px;padding:8px 10px;border-radius:8px;background:var(--soft);border:1px dashed var(--line);color:var(--ink)}
+.af-pos.ok{border-style:solid;border-color:var(--head)}
+.af-msg{font-size:13px;font-weight:600;padding:8px 10px;border-radius:8px}
+.af-msg.err{background:light-dark(#fdecec,#3b1a1a);color:light-dark(#b51c1c,#ff8787)}
+.af-msg.ok{background:light-dark(#edf7f1,#122d22);color:light-dark(#1e6b43,#7ce0a8)}
+.del-box{margin-top:12px;padding:10px 12px;border-radius:8px;background:light-dark(#fdf3ec,#322015);border:1px solid light-dark(#f2d2bc,#593622);display:grid;gap:8px}
+.del-box input{height:38px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px;font-size:14px}
+.btn.del{background:light-dark(#c92a2a,#e03131);color:#fff;box-shadow:none}
+.btn.sub{width:100%;justify-content:center;height:44px;font-size:15px;font-weight:700}
 @media(max-width:860px){html,body{height:auto}#app{display:flex;flex-direction:column;height:auto}#side{display:contents;border:0}header{order:1;padding:14px 16px}h1{font-size:26px}#mapw{order:2;height:42vh;min-height:260px}#mapw.collapsed{height:48px;min-height:48px;overflow:hidden}#mapw.collapsed .map-sw,#mapw.collapsed #map{display:none}.map-tog{display:inline-flex;align-items:center;position:absolute;bottom:10px;right:10px;z-index:1000;height:34px;padding:0 12px;border-radius:17px;background:var(--bg);color:var(--ink);border:1px solid var(--line);font-size:13px;font-weight:600;box-shadow:0 3px 10px #0002}#mapw.collapsed .map-tog{bottom:7px;right:12px}#body{order:3;overflow:visible;padding:14px 16px 40px}.tabs{margin-inline:-16px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -181,7 +206,7 @@ h3{font-size:15px;margin:18px 0 8px}
 <div id="app">
 <div id="side">
 <header>
-<h1>상하이 동네 노선도 <small>v4</small></h1>
+<h1><span>상하이 동네 노선도 <small>v5</small></span><button class="add-btn" data-a="addform">+ 장소 추가</button></h1>
 <div class="qwrap">
 <input id="q" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug" aria-label="집 근처 정류장이나 구베이 단지 검색" placeholder="정류장·구베이 단지: 징안쓰, 루자쭈이, 静安寺">
 <div id="sug" role="listbox" hidden></div>
@@ -197,6 +222,7 @@ h3{font-size:15px;margin:18px 0 8px}
 <button data-a="mapm" data-m="sat" aria-pressed="false">위성</button>
 </div>
 <div id="mapmsg" class="map-msg" hidden>타일을 불러오지 못했습니다. 오프라인 상태이거나 연결이 차단되었을 수 있습니다.</div>
+<div id="pickmsg" class="pick-msg" hidden>지도를 클릭해 새 장소 위치를 찍어주세요</div>
 <button class="map-tog" data-a="maptog" id="maptog">지도 접기</button>
 </div>
 </div>
@@ -209,7 +235,9 @@ const PH={1:'구베이 1기',2:'구베이 2기',3:'구베이 인근'};
 const CAT={m:'쇼핑',f:'맛집',s:'명소'};
 const AREA={all:'상하이 전 구역',pd:'푸둥',pw:'푸시 서부·구베이',pc:'푸시 도심·징안',pn:'푸시 북부',sub:'외곽 나들이'};
 const AREA_SHORT={pd:'푸둥',pw:'푸시 서부',pc:'푸시 도심',pn:'푸시 북부',sub:'외곽'};
-const TAG_LBL={kids:'아이와',moms:'엄마모임',kr:'한식',cafe:'카페·디저트',yt:'유튜버추천'};
+const SB_URL='https://zdfqxzwnsqmwgurkstkc.supabase.co';
+const SB_KEY='sb_publishable_Gn3-yrnyej05lPtJBu4m8Q_PmSV4z5I';
+const TAG_LBL={kids:'아이와',moms:'엄마모임',kr:'한식',cafe:'카페·디저트',yt:'유튜버추천',user:'직접추가'};
 const SPECIAL=new Set(['磁浮','市域机场']);
 const OOS_XFER=new Set(['上海火车站','南京西路','龙华','一大会址·新天地','虹桥2号航站楼','浦东1号2号航站楼','龙阳路']);
 const M_ORD={'3':0,'2':1,'1':2,'bib':3,'sel':4};
@@ -236,6 +264,7 @@ const ALIAS={'인민광장':'人民广场','정안사':'静安寺','서가회':'
 const PRE=[['구베이 단지','*'],['한인타운','龙柏新村'],['징안쓰','静安寺'],['신톈디','一大会址·新天地'],['쉬자후이','徐家汇'],['중산공원','中山公园'],['루자쭈이','陆家嘴'],['롄양','芳甸路'],['첸탄','东方体育中心'],['진차오','金桥'],['우자오창','五角场'],['치바오','七宝'],['쑹장','松江大学城']];
 
 let ST,LN,SP,RT,PL,HM,BR=[],stLines=[],spRoutes=[],idx=[],H=null,V={t:'home'},tab='lines',lim=40,mapMode='vec';
+let pickM=null,pickPt=null,addCat='f',addTags=new Set();
 let F={c:{m:1,f:1,s:1},scope:'direct',area:'all',tag:'',cur:true,mich:false,dedup:true,fav:false,q:''};
 let U={fav:{},done:{},memo:{}};
 try{const u=JSON.parse(localStorage.getItem('sh-transit-user'));if(u)U={fav:u.fav||{},done:u.done||{},memo:u.memo||{}}}catch{}
@@ -305,6 +334,68 @@ if(z>=15&&H?.k=='h')for(const[i]of H.sp.slice(0,8)){const s=SP[i];L.circleMarker
 if(z>=15&&HM)HM.forEach(h=>{if(b.contains([h[2],h[3]])&&!(H?.k=='h'&&HM[H.i]==h)&&free(h[2],h[3],h[4],1))lab(h[4],h[2],h[3],'h')});
 if(z>=15&&SP){let n=0;for(let i=0;i<SP.length&&n<400;i++){const s=SP[i];if(!b.contains([s[2],s[3]]))continue;n++;L.circleMarker([s[2],s[3]],{renderer:cv,radius:4,weight:1.5,color:css('head'),fillColor:css('bg'),fillOpacity:1}).bindTooltip('버스 '+esc(koS(s))+' '+esc(s[0])).on('click',()=>setHome('b',i)).addTo(stopsG)}}}
 map.on('moveend',()=>ST&&overlay());
+map.on('click',e=>{
+  if(V.t!='add')return;
+  const lat=+e.latlng.lat.toFixed(5),lng=+e.latlng.lng.toFixed(5);
+  setPickPoint(lat,lng,'지도 선택');
+});
+
+const classifyAreaJS=(lat,lng)=>{
+  if(lat>31.39||(lng>121.65&&lat>31.35))return'sub';
+  if(lat<30.98&&lng<121.60)return'sub';
+  if(lng<121.31&&lat<31.22)return'sub';
+  if((lat>=31.245&&lng>=121.515)||(lat>=31.233&&lat<31.245&&lng>=121.491)||(lat>=31.18&&lat<31.195&&lng>=121.486)||(lat>=31.195&&lat<31.233&&lng>=121.496)||(lat>=31.00&&lat<31.18&&lng>=121.468)||(lng>=121.60&&lat<=31.36))return'pd';
+  if(lat>=31.245||(lng<121.33&&lat>=31.22))return'pn';
+  if(lng>=121.422&&lat>=31.155)return'pc';
+  return'pw';
+};
+function clearPickMarker(){if(pickM){map.removeLayer(pickM);pickM=null}}
+function setPickPoint(lat,lng,src){
+  pickPt=[lat,lng];
+  clearPickMarker();
+  pickM=L.circleMarker([lat,lng],{radius:10,weight:4,color:'#fff',fillColor:'#0b7285',fillOpacity:1}).bindTooltip('새 장소 위치',{permanent:true,direction:'top',offset:[0,-10]}).addTo(map);
+  const pos=$('af-pos');
+  if(pos){
+    const ns=ST.map((s,i)=>[i,dist(lat,lng,s[2],s[3])]).sort((a,b)=>a[1]-b[1])[0];
+    pos.classList.add('ok');
+    pos.textContent=`${src||'선택 위치'}: ${lat.toFixed(5)}, ${lng.toFixed(5)} · 가장 가까운 역: ${yk(ST[ns[0]])} (${mt(ns[1])})`;
+  }
+  const ar=$('af-area');
+  if(ar)ar.value=classifyAreaJS(lat,lng);
+}
+function recomputeMallFood(){
+  mallFood=new Map();
+  for(const p of PL){if(p.c=='f'&&p.mall){(mallFood.get(p.mall)||mallFood.set(p.mall,[]).get(p.mall)).push(p)}}
+  for(const[,arr]of mallFood)arr.sort((a,b)=>(M_ORD[a.m]??9)-(M_ORD[b.m]??9)||a.ko.localeCompare(b.ko,'ko'));
+  for(const p of PL){if(p.c=='m')p.fc=(mallFood.get(p.zh)||[]).length}
+}
+function rowToPlace(r,i){
+  const o={
+    i,c:r.cat,zh:r.zh||r.ko,ko:r.ko,lat:+r.lat,lng:+r.lng,d:r.why||r.detail||'',cur:true,
+    m:'',by:r.author?'직접추가 · '+r.author:'직접추가',why:r.why||'',detail:r.detail||'',
+    menu:Array.isArray(r.menu)?r.menu:[],pros:Array.isArray(r.pros)?r.pros:[],cons:Array.isArray(r.cons)?r.cons:[],tip:r.tip||'',
+    mall:r.mall||'',fl:r.fl||'',price:r.price||'',feat:[],area:r.area||classifyAreaJS(+r.lat,+r.lng),
+    tags:Array.isArray(r.tags)?r.tags:['user'],uid:r.id,isUser:true
+  };
+  o.key='u|'+r.id;
+  o.st=ST.map((s,j)=>[j,dist(o.lat,o.lng,s[2],s[3])]).sort((a,b)=>a[1]-b[1]).slice(0,5).filter((x,j)=>!j||x[1]<1500);
+  o.sp=nearSp(o.lat,o.lng,500);
+  if(H)o.w=access(o);
+  return o;
+}
+async function loadUserPlaces(){
+  if(!SB_URL||!SB_KEY)return;
+  try{
+    const res=await fetch(`${SB_URL}/rest/v1/user_places?select=*&order=created_at.desc`,{headers:{apikey:SB_KEY}});
+    if(!res.ok)throw Error('HTTP '+res.status);
+    const rows=await res.json();
+    const basePl=PL.filter(p=>!p.isUser);
+    const added=rows.map((r,k)=>rowToPlace(r,basePl.length+k));
+    PL=basePl.concat(added);
+    recomputeMallFood();
+    if(V.t=='place'&&PL[V.p]&&PL[V.p].isUser){}else if(V.t!='add')render();
+  }catch(e){console.warn('user_places load failed:',e)}
+}
 
 // 준비
 let nearSp,mallFood=new Map();
@@ -316,14 +407,11 @@ HM.forEach((h,i)=>idx.push({k:'h',i,zh:h[0],a:[norm(h[0]),norm(h[1]),norm(ko(h[1
 const grid={};SP.forEach((s,i)=>(grid[(s[2]*150|0)+','+(s[3]*130|0)]??=[]).push(i));
 nearSp=(y,x,m)=>{const o=[],a=y*150|0,b=x*130|0;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const k of grid[(a+i)+','+(b+j)]||[]){const d=dist(y,x,SP[k][2],SP[k][3]);if(d<=m)o.push([k,d])}return o.sort((p,q)=>p[1]-q[1])};
 PL=PL.map((p,i)=>{const raw=!!p[6],meta=(p[7]&&typeof p[7]=='object')?p[7]:{};const o={i,c:p[0],zh:p[1],ko:raw?ko(p[2]):p[2],lat:p[3],lng:p[4],d:p[5]||'',cur:!raw,m:meta.m||'',by:meta.by||'',why:meta.why||'',menu:meta.menu||[],mall:meta.mall||'',fl:meta.fl||'',price:meta.price||'',feat:meta.feat||[],area:meta.area||'',tags:meta.tags||[],detail:meta.detail||'',pros:Array.isArray(meta.pros)?meta.pros:[],cons:Array.isArray(meta.cons)?meta.cons:[],tip:meta.tip||''};o.key=placeKey(o);return o});
-mallFood=new Map();
 for(const p of PL){
   p.st=ST.map((s,i)=>[i,dist(p.lat,p.lng,s[2],s[3])]).sort((a,b)=>a[1]-b[1]).slice(0,5).filter((x,j)=>!j||x[1]<1500);
   p.sp=nearSp(p.lat,p.lng,500);
-  if(p.c=='f'&&p.mall){(mallFood.get(p.mall)||mallFood.set(p.mall,[]).get(p.mall)).push(p)}
 }
-for(const[,arr]of mallFood)arr.sort((a,b)=>(M_ORD[a.m]??9)-(M_ORD[b.m]??9)||a.ko.localeCompare(b.ko,'ko'));
-for(const p of PL){if(p.c=='m')p.fc=(mallFood.get(p.zh)||[]).length}
+recomputeMallFood();
 }
 
 const hop=(b,i,j)=>{const a=b.s.indexOf(i),c=b.s.indexOf(j),d=Math.abs(a-c);return b.ring?Math.min(d,b.s.length-1-d):d};
@@ -360,10 +448,10 @@ function path(p){const{D,P,N}=H.dj;let b=null;for(const[j,d]of p.st)for(const e 
 
 // 화면
 const sY=i=>`${esc(yk(ST[i]))} <span class="zh">${esc(ST[i][0])}</span>`,sN=i=>`${esc(kS(ST[i]))} <span class="zh">${esc(ST[i][0])}</span>`,bN=i=>`${esc(koS(SP[i]))} <span class="zh">${esc(SP[i][0])}</span>`;
-const SRC=`<details class="src"><summary>데이터 출처와 한계</summary><p>노선·정류장·장소 기본 위치는 OpenStreetMap(2026년 12월 27일 기준, ODbL)이며, 지하철 역 순서는 가오더 지도 노선도와 대조했습니다. 버스는 이용자가 등록한 자료라 빠지거나 바뀐 노선이 있을 수 있습니다.</p><p><b>지도 모드</b>: 기본 지도는 오프라인 벡터 지도이며, <b>일반 지도</b>는 OpenStreetMap 타일, <b>위성 지도</b>는 Esri World Imagery(WGS-84 정합)를 선택 시에만 온라인으로 불러옵니다.</p><p>미슐랭 정보는 <b>2026 상하이(후쑤저) 미슐랭 가이드</b>(3·2·1스타, 빕구르망, 선정)를 반영했으며, 상하이 전 구역(푸둥·푸시·외곽)의 한식·카페/디저트/브런치·아이와/엄마모임 추천 장소·쇼핑몰 내부 맛집·현지 유명 체인(녹차식당 포함)은 다중뎬핑 필식방(必吃榜)·블랙펄·노포·교민 추천 자료를 정리한 것입니다. 평점 순위가 아니며 일부 지점은 본점 등급을 '브랜드'로 표기했습니다.</p><p><b>유튜버 추천·후기 요약</b>: 한국 여행 유튜버·다중뎬핑·상하이 교민 후기에서 반복적으로 언급되는 장단점과 방문 팁을 정리한 요약 정보입니다. 현장 대기·영업·가격은 시기에 따라 달라질 수 있습니다.</p><p>거리와 예상 소요시간(약 N분)은 직선거리와 정거장 수 기반 추정치입니다. 실시간 도착·막차·대기·영업 여부는 출발 전 가오더 지도·다중뎬핑에서 확인하세요.</p><p>폐업·휴관된 동방호리청(폭스타운), 팀랩 보더리스 상하이, 진장러위안(재건축 중)은 제외했으며, 상하이타워 전망대 중복 항목을 통합하고 蔡先生(탕바오 체인) 설명을 수정했습니다.</p><p>구베이 1기·2기는 구베이루 서쪽·동쪽 구분을 따랐고 단지 경계는 OpenStreetMap 자료입니다. 13호선 서쪽 연장과 22호선(충밍선)은 개통 미확인으로 제외했습니다.</p><p>찜·가봄·내 메모는 현재 브라우저(localStorage)에만 저장됩니다.</p></details>`;
-function render(){drawHomes();drawMetro();hi.clearLayers();pins.clearLayers();homeG.clearLayers();if(!H)return;
+const SRC=`<details class="src"><summary>데이터 출처와 한계</summary><p>노선·정류장·장소 기본 위치는 OpenStreetMap(2026년 12월 27일 기준, ODbL)이며, 지하철 역 순서는 가오더 지도 노선도와 대조했습니다. 버스는 이용자가 등록한 자료라 빠지거나 바뀐 노선이 있을 수 있습니다.</p><p><b>지도 모드</b>: 기본 지도는 오프라인 벡터 지도이며, <b>일반 지도</b>는 OpenStreetMap 타일, <b>위성 지도</b>는 Esri World Imagery(WGS-84 정합)를 선택 시에만 온라인으로 불러옵니다.</p><p>미슐랭 정보는 <b>2026 상하이(후쑤저) 미슐랭 가이드</b>(3·2·1스타, 빕구르망, 선정)를 반영했으며, 상하이 전 구역(푸둥·푸시·외곽)의 한식·카페/디저트/브런치·아이와/엄마모임 추천 장소·쇼핑몰 내부 맛집·현지 유명 체인(녹차식당 포함)은 다중뎬핑 필식방(必吃榜)·블랙펄·노포·교민 추천 자료를 정리한 것입니다. 평점 순위가 아니며 일부 지점은 본점 등급을 '브랜드'로 표기했습니다.</p><p><b>유튜버 추천·후기 요약</b>: 한국 여행 유튜버·다중뎬핑·상하이 교민 후기에서 반복적으로 언급되는 장단점과 방문 팁을 정리한 요약 정보입니다. 현장 대기·영업·가격은 시기에 따라 달라질 수 있습니다.</p><p><b>사용자 직접 추가</b>: 우측 상단 <b>+ 장소 추가</b>로 등록한 장소는 Supabase 공용 DB에 저장되어 접속한 모든 기기에 공유되며, 추가·삭제 시 모임 비밀번호(서버 bcrypt 검증)가 필요합니다.</p><p>거리와 예상 소요시간(약 N분)은 직선거리와 정거장 수 기반 추정치입니다. 실시간 도착·막차·대기·영업 여부는 출발 전 가오더 지도·다중뎬핑에서 확인하세요.</p><p>폐업·휴관된 동방호리청(폭스타운), 팀랩 보더리스 상하이, 진장러위안(재건축 중)은 제외했으며, 상하이타워 전망대 중복 항목을 통합하고 蔡先生(탕바오 체인) 설명을 수정했습니다.</p><p>구베이 1기·2기는 구베이루 서쪽·동쪽 구분을 따랐고 단지 경계는 OpenStreetMap 자료입니다. 13호선 서쪽 연장과 22호선(충밍선)은 개통 미확인으로 제외했습니다.</p><p>찜·가봄·내 메모는 현재 브라우저(localStorage)에만 저장됩니다.</p></details>`;
+function render(){drawHomes();drawMetro();hi.clearLayers();pins.clearLayers();homeG.clearLayers();$('pickmsg').hidden=V.t!='add';if(V.t!='add')clearPickMarker();if(!H)return;
 L.circleMarker([H.lat,H.lng],{renderer:cv,radius:10,weight:4,color:'#fff',fillColor:css('acc'),fillOpacity:1}).bindTooltip(esc(homeName()),{permanent:true,direction:'top',offset:[0,-10]}).addTo(homeG);
-({home:vHome,homes:vHomes,line:vLine,bus:vBus,place:vPlace})[V.t]();homeG.eachLayer(x=>x.bringToFront());overlay()}
+({home:vHome,homes:vHomes,line:vLine,bus:vBus,place:vPlace,add:vAdd})[V.t]();homeG.eachLayer(x=>x.bringToFront());overlay()}
 const go=v=>{V=v;render();body.scrollTop=0;if(innerWidth<=860&&v.t!='home')scrollTo({top:$('mapw').offsetTop-8})};
 const back='<button class="back" data-a="home">← 우리 동네로</button>';
 
@@ -439,7 +527,7 @@ return`<div class="cats">${Object.keys(CAT).map(c=>`<button data-a="cat" data-c=
 <div class="flt"><select id="scope" aria-label="이동 범위">${[['direct','환승 없이 한 번에'],['one','지하철 환승 1회까지'],['walk','걸어서 1.5km 안'],['all','상하이 전체']].map(o=>`<option value="${o[0]}"${F.scope==o[0]?' selected':''}>${o[1]}</option>`).join('')}</select><label><input type="checkbox" id="cur"${F.cur?' checked':''}>추천만</label></div>
 <div class="flt" style="grid-template-columns:1fr"><select id="area" aria-label="구역 선택">${Object.keys(AREA).map(k=>`<option value="${k}"${F.area==k?' selected':''}>${AREA[k]} (${areaCnt[k]})</option>`).join('')}</select></div>
 <div class="toggles">
-${['kids','moms','kr','cafe','yt'].map(t=>`<button class="tgl" data-a="tagf" data-tag="${t}" aria-pressed="${F.tag==t}">${TAG_LBL[t]}</button>`).join('')}
+${['kids','moms','kr','cafe','yt','user'].map(t=>`<button class="tgl" data-a="tagf" data-tag="${t}" aria-pressed="${F.tag==t}">${TAG_LBL[t]}</button>`).join('')}
 <button class="tgl" data-a="tgl" data-t="mich" aria-pressed="${F.mich}">★ 미슐랭</button>
 <button class="tgl" data-a="tgl" data-t="dedup" aria-pressed="${F.dedup}">체인 1곳만</button>
 <button class="tgl" data-a="tgl" data-t="fav" aria-pressed="${F.fav}">♥ 찜${favTotal?' '+favTotal:''}</button>
@@ -456,11 +544,12 @@ const fav=U.fav[p.key]?'♥ ':'';
 const done=U.done[p.key]?'✓ ':'';
 const metaBits=[];
 if(p.area&&AREA_SHORT[p.area])metaBits.push(`<span class="ar">${AREA_SHORT[p.area]}</span>`);
+if(p.tags.includes('user'))metaBits.push(`<span class="tg user">직접추가</span>`);
 if(p.tags.includes('yt'))metaBits.push(`<span class="tg yt">유튜버추천</span>`);
 if(p.by&&!p.m)metaBits.push(`<span class="by">${esc(p.by)}</span>`);
 if(p.mall)metaBits.push(`<span class="ml">${esc(p.mall)}${p.fl?' '+esc(p.fl):''}</span>`);
 if(p.c=='m'&&p.fc)metaBits.push(`<span class="ml">내부 추천 맛집 ${p.fc}곳</span>`);
-p.tags.filter(t=>t!='yt').slice(0,2).forEach(t=>TAG_LBL[t]&&metaBits.push(`<span class="tg">${TAG_LBL[t]}</span>`));
+p.tags.filter(t=>t!='yt'&&t!='user').slice(0,2).forEach(t=>TAG_LBL[t]&&metaBits.push(`<span class="tg">${TAG_LBL[t]}</span>`));
 if(p.price)metaBits.push(`<span>${esc(p.price)}</span>`);
 const memo=U.memo[p.key]||'';
 return`<button class="pl" data-a="place" data-p="${p.i}">
@@ -570,8 +659,107 @@ if(nearby);else if(w.bus.length)h+=`<h3>한 번에 가는 버스</h3>`+w.bus.sli
 else h+='<p class="note">집 근처에서 환승 없이 가는 버스는 자료에 없습니다.</p>';
 
 const nm=encodeURIComponent(p.zh),isFav=!!U.fav[p.key],isDone=!!U.done[p.key],memo=U.memo[p.key]||'';
-body.innerHTML=`${back}<h2>${esc(p.ko)}</h2><p class="row" style="margin-top:4px"><span class="k ${p.c}">${CAT[p.c]}</span>${p.area&&AREA_SHORT[p.area]?`<span class="ar">${AREA_SHORT[p.area]}</span>`:''}${p.tags.map(t=>TAG_LBL[t]?`<span class="tg${t=='yt'?' yt':''}">${TAG_LBL[t]}</span>`:'').join('')}<span class="zh" style="font-size:15px">${esc(p.zh)}</span></p>${hasRec?recHtml:`<p style="margin:8px 0 12px;font-size:14px">${esc(p.d)}</p>`}<div class="row" style="margin:10px 0"><a class="btn" target="_blank" rel="noopener" href="https://uri.amap.com/marker?position=${p.lng},${p.lat}&name=${nm}&coordinate=wgs84&callnative=1">가오더 지도</a><button class="btn g" data-a="copy" data-t="${esc(p.zh)}">이름 복사</button><button class="btn ${isFav?'on-fav':'g'}" data-a="fav" data-k="${esc(p.key)}">${isFav?'♥ 찜됨':'♡ 찜하기'}</button><button class="btn ${isDone?'on-done':'g'}" data-a="done" data-k="${esc(p.key)}">${isDone?'✓ 가봄':'가봄 체크'}</button></div><div class="memo-box"><input id="pmemo" type="text" data-k="${esc(p.key)}" value="${esc(memo)}" placeholder="내 메모 남기기 (예: 아기의자 있음, 예약 필수, 유모차 편함)"><small id="pmemo-st">메모는 이 브라우저에 자동 저장됩니다.</small></div>${mallSec}<h3>${esc(homeName())}에서 가는 길</h3>${h}`+SRC;
+const delHtml=p.isUser?`<div style="margin-top:14px"><button class="btn g" data-a="delopen" style="color:var(--acc)">이 장소 삭제</button><div id="del-box" class="del-box" hidden><small style="font-weight:700">삭제하려면 모임 비밀번호를 입력하세요.</small><input id="del-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="비밀번호 4자리" value="${esc(sessionStorage.getItem('sh-pin')||'')}"><div class="row"><button class="btn del" data-a="delconf" data-id="${esc(p.uid)}">삭제 확인</button><button class="btn g" data-a="delcancel">취소</button></div><div id="del-msg" class="af-msg err" hidden></div></div></div>`:'';
+body.innerHTML=`${back}<h2>${esc(p.ko)}</h2><p class="row" style="margin-top:4px"><span class="k ${p.c}">${CAT[p.c]}</span>${p.area&&AREA_SHORT[p.area]?`<span class="ar">${AREA_SHORT[p.area]}</span>`:''}${p.tags.map(t=>TAG_LBL[t]?`<span class="tg${t=='yt'?' yt':t=='user'?' user':''}">${TAG_LBL[t]}</span>`:'').join('')}<span class="zh" style="font-size:15px">${esc(p.zh)}</span></p>${hasRec?recHtml:`<p style="margin:8px 0 12px;font-size:14px">${esc(p.d)}</p>`}<div class="row" style="margin:10px 0"><a class="btn" target="_blank" rel="noopener" href="https://uri.amap.com/marker?position=${p.lng},${p.lat}&name=${nm}&coordinate=wgs84&callnative=1">가오더 지도</a><button class="btn g" data-a="copy" data-t="${esc(p.zh)}">이름 복사</button><button class="btn ${isFav?'on-fav':'g'}" data-a="fav" data-k="${esc(p.key)}">${isFav?'♥ 찜됨':'♡ 찜하기'}</button><button class="btn ${isDone?'on-done':'g'}" data-a="done" data-k="${esc(p.key)}">${isDone?'✓ 가봄':'가봄 체크'}</button></div><div class="memo-box"><input id="pmemo" type="text" data-k="${esc(p.key)}" value="${esc(memo)}" placeholder="내 메모 남기기 (예: 아기의자 있음, 예약 필수, 유모차 편함)"><small id="pmemo-st">메모는 이 브라우저에 자동 저장됩니다.</small></div>${delHtml}${mallSec}<h3>${esc(homeName())}에서 가는 길</h3>${h}`+SRC;
 map.fitBounds(L.latLngBounds(pts).pad(.12),{animate:false,maxZoom:15})}
+
+function vAdd(){
+  const malls=PL.filter(x=>x.c=='m'&&x.cur&&!x.isUser).sort((a,b)=>a.ko.localeCompare(b.ko,'ko'));
+  const savedPin=sessionStorage.getItem('sh-pin')||'';
+  body.innerHTML=`${back}<h2>새 장소 추가</h2><p class="note">추가한 장소는 접속한 모든 사람과 실시간으로 공유됩니다. <b>지도를 클릭</b>하거나 아래에서 <b>입점 쇼핑몰</b>을 선택해 위치를 지정하세요.</p>
+<div class="aform" id="aform">
+  <div class="fld"><label>분류 *</label><div class="cat-sw">
+    <button type="button" data-a="afcat" data-v="f" aria-pressed="${addCat=='f'}">맛집</button>
+    <button type="button" data-a="afcat" data-v="m" aria-pressed="${addCat=='m'}">쇼핑</button>
+    <button type="button" data-a="afcat" data-v="s" aria-pressed="${addCat=='s'}">명소</button>
+  </div></div>
+  <div class="two">
+    <div class="fld"><label for="af-ko">한글 이름 *</label><input id="af-ko" type="text" maxlength="80" placeholder="예: OO 브런치 카페"></div>
+    <div class="fld"><label for="af-zh">중국어 이름 (선택)</label><input id="af-zh" type="text" maxlength="80" placeholder="예: XX餐厅"></div>
+  </div>
+  <div class="two">
+    <div class="fld"><label for="af-mall">입점 쇼핑몰 (선택)</label><select id="af-mall"><option value="">직접 지도에 찍기</option>${malls.map(m=>`<option value="${esc(m.zh)}" data-lat="${m.lat}" data-lng="${m.lng}">${esc(m.ko)}</option>`).join('')}</select></div>
+    <div class="fld"><label for="af-fl">층수 (선택)</label><input id="af-fl" type="text" maxlength="30" placeholder="예: 5F, B1"></div>
+  </div>
+  <div id="af-pos" class="af-pos">위치를 선택하세요 (지도 클릭 또는 위 쇼핑몰 선택)</div>
+  <div class="fld"><label for="af-area">구역</label><select id="af-area">${['pd','pw','pc','pn','sub'].map(k=>`<option value="${k}">${AREA[k]}</option>`).join('')}</select></div>
+  <div class="fld"><label>태그 (여러 개 선택 가능)</label><div class="toggles">${['kids','moms','kr','cafe','yt'].map(t=>`<button type="button" class="tgl" data-a="aftag" data-tag="${t}" aria-pressed="${addTags.has(t)}">${TAG_LBL[t]}</button>`).join('')}</div></div>
+  <div class="two">
+    <div class="fld"><label for="af-author">작성자/추천인 (선택)</label><input id="af-author" type="text" maxlength="40" placeholder="예: 민지엄마"></div>
+    <div class="fld"><label for="af-price">가격대 (선택)</label><input id="af-price" type="text" maxlength="60" placeholder="예: 1인 80~120위안"></div>
+  </div>
+  <div class="fld"><label for="af-menu">추천 메뉴 (쉼표로 구분, 선택)</label><input id="af-menu" type="text" placeholder="예: 크림파스타, 망고빙수"></div>
+  <div class="fld"><label for="af-detail">상세 설명 (선택)</label><textarea id="af-detail" maxlength="1000" placeholder="분위기, 아이 동반 편의, 주차·좌석 등 자유롭게 적어주세요."></textarea></div>
+  <div class="fld"><label for="af-pros">장점 (줄바꿈 또는 쉼표 구분, 선택)</label><textarea id="af-pros" placeholder="예: 맵지 않고 순함&#10;유모차 들어가기 편함"></textarea></div>
+  <div class="fld"><label for="af-cons">단점·주의 (줄바꿈 또는 쉼표 구분, 선택)</label><textarea id="af-cons" placeholder="예: 주말 저녁 대기 김"></textarea></div>
+  <div class="fld"><label for="af-tip">방문 팁 (선택)</label><input id="af-tip" type="text" maxlength="300" placeholder="예: 11시 반 이전 도착 추천"></div>
+  <div class="fld"><label for="af-pin">모임 비밀번호 *</label><input id="af-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="비밀번호 4자리" value="${esc(savedPin)}"></div>
+  <div id="af-msg" class="af-msg" hidden></div>
+  <button type="button" class="btn sub" id="af-sub" data-a="afsubmit">등록하기</button>
+</div>`+SRC;
+  if(pickPt)setPickPoint(pickPt[0],pickPt[1],'선택 위치');
+}
+
+const splitList=s=>String(s||'').split(/[\n,]+/).map(x=>x.trim()).filter(Boolean).slice(0,8);
+const setAfMsg=(txt,err)=>{const m=$('af-msg');if(!m)return;m.hidden=false;m.className='af-msg '+(err?'err':'ok');m.textContent=txt};
+
+async function submitAddPlace(){
+  const koVal=$('af-ko').value.trim();
+  const zhVal=$('af-zh').value.trim()||koVal;
+  const pin=$('af-pin').value.trim();
+  if(!koVal)return setAfMsg('한글 이름을 입력해 주세요.',true);
+  if(!pickPt)return setAfMsg('지도를 클릭하거나 입점 쇼핑몰을 선택해 위치를 지정해 주세요.',true);
+  if(!pin)return setAfMsg('모임 비밀번호를 입력해 주세요.',true);
+  const btn=$('af-sub');btn.disabled=true;btn.textContent='등록 중...';
+  const detail=$('af-detail').value.trim();
+  const payload={
+    p_pin:pin,p_cat:addCat,p_ko:koVal,p_zh:zhVal,p_lat:pickPt[0],p_lng:pickPt[1],
+    p_area:$('af-area').value,p_tags:[...addTags],p_author:$('af-author').value.trim(),
+    p_price:$('af-price').value.trim(),p_mall:$('af-mall').value,p_fl:$('af-fl').value.trim(),
+    p_why:detail.slice(0,180),p_detail:detail,
+    p_menu:splitList($('af-menu').value),p_pros:splitList($('af-pros').value),
+    p_cons:splitList($('af-cons').value),p_tip:$('af-tip').value.trim()
+  };
+  try{
+    const res=await fetch(`${SB_URL}/rest/v1/rpc/add_user_place`,{
+      method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(payload)
+    });
+    const txt=await res.text();
+    if(!res.ok){
+      if(txt.includes('INVALID_PIN'))return setAfMsg('비밀번호가 올바르지 않습니다.',true);
+      if(txt.includes('INVALID_COORDS'))return setAfMsg('상하이 지도 범위 안의 위치를 선택해 주세요.',true);
+      return setAfMsg('등록 실패: '+txt.slice(0,120),true);
+    }
+    const row=JSON.parse(txt);
+    sessionStorage.setItem('sh-pin',pin);
+    const p=rowToPlace(row,PL.length);
+    PL.push(p);recomputeMallFood();
+    pickPt=null;clearPickMarker();addTags.clear();
+    go({t:'place',p:p.i});
+  }catch(e){setAfMsg('네트워크 오류가 발생했습니다. 연결을 확인해 주세요.',true)}
+  finally{if($('af-sub')){$('af-sub').disabled=false;$('af-sub').textContent='등록하기'}}
+}
+
+async function confirmDeletePlace(id){
+  const pin=$('del-pin')?.value.trim()||'';
+  const dm=$('del-msg');
+  const showErr=t=>{if(dm){dm.hidden=false;dm.textContent=t}};
+  if(!pin)return showErr('비밀번호를 입력해 주세요.');
+  try{
+    const res=await fetch(`${SB_URL}/rest/v1/rpc/delete_user_place`,{
+      method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_pin:pin,p_id:id})
+    });
+    const txt=await res.text();
+    if(!res.ok){
+      if(txt.includes('INVALID_PIN'))return showErr('비밀번호가 올바르지 않습니다.');
+      return showErr('삭제 실패: '+txt.slice(0,100));
+    }
+    sessionStorage.setItem('sh-pin',pin);
+    PL=PL.filter(x=>x.uid!==id).map((x,idx)=>{x.i=idx;return x});
+    recomputeMallFood();
+    go({t:'home'});
+  }catch(e){showErr('네트워크 오류가 발생했습니다.')}
+}
 
 // 조작
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const d=t.dataset;
@@ -589,8 +777,29 @@ fav(){if(U.fav[d.k])delete U.fav[d.k];else U.fav[d.k]=1;saveU();render()},
 done(){if(U.done[d.k])delete U.done[d.k];else U.done[d.k]=1;saveU();render()},
 more(){lim+=60;const y=body.scrollTop,z=scrollY;render();body.scrollTop=y;scrollTo(0,z)},
 copy(){navigator.clipboard.writeText(d.t).then(()=>t.textContent='복사됨',()=>t.textContent='실패')},
+addform(){pickPt=null;addCat='f';addTags.clear();go({t:'add'})},
+afcat(){addCat=d.v;document.querySelectorAll('.aform .cat-sw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==addCat))},
+aftag(){if(addTags.has(d.tag))addTags.delete(d.tag);else addTags.add(d.tag);t.setAttribute('aria-pressed',addTags.has(d.tag))},
+afsubmit(){submitAddPlace()},
+delopen(){const b=$('del-box');if(b)b.hidden=!b.hidden},
+delcancel(){const b=$('del-box');if(b)b.hidden=true},
+delconf(){confirmDeletePlace(d.id)},
 pre(){if(d.z=='*')return go({t:'homes'});const i=ST.findIndex(s=>s[0]==d.z);setHome('s',i)}})[d.a]?.()});
-document.addEventListener('change',e=>{if(e.target.id=='scope')F.scope=e.target.value;else if(e.target.id=='area')F.area=e.target.value;else if(e.target.id=='cur')F.cur=e.target.checked;else return;lim=40;save();render()});
+document.addEventListener('change',e=>{
+  if(e.target.id=='scope')F.scope=e.target.value;
+  else if(e.target.id=='area')F.area=e.target.value;
+  else if(e.target.id=='cur')F.cur=e.target.checked;
+  else if(e.target.id=='af-mall'){
+    const opt=e.target.selectedOptions[0];
+    if(opt&&opt.value){
+      const lat=+opt.dataset.lat,lng=+opt.dataset.lng;
+      setPickPoint(lat,lng,opt.textContent+' 좌표');
+      map.setView([lat,lng],Math.max(map.getZoom(),14),{animate:false});
+    }
+    return;
+  }else return;
+  lim=40;save();render()
+});
 let tm,mtm;document.addEventListener('input',e=>{if(e.target.id=='pq'){F.q=e.target.value;if(e.isComposing)return;clearTimeout(tm);tm=setTimeout(refine,180)}else if(e.target.id=='pmemo'){const k=e.target.dataset.k,v=e.target.value.trim();clearTimeout(mtm);mtm=setTimeout(()=>{if(v)U.memo[k]=v;else delete U.memo[k];saveU();const st=$('pmemo-st');if(st)st.textContent=v?'메모를 저장했습니다.':'메모를 삭제했습니다.'},220)}});
 document.addEventListener('compositionend',e=>{if(e.target.id=='pq'){F.q=e.target.value;refine()}});
 function refine(){lim=40;const c=$('pq')?.selectionStart;render();const n=$('pq');if(n){n.focus();n.setSelectionRange(c,c)}}
@@ -616,6 +825,7 @@ const retheme=()=>{if(BM){drawBase();render()}};const mo=new MutationObserver(re
   if(s.tab)tab=s.tab;if(s.c)F.c=s.c;if(s.scope)F.scope=s.scope;if(s.area)F.area=s.area;if('tag'in s)F.tag=s.tag;if('cur'in s)F.cur=s.cur;if('mich'in s)F.mich=s.mich;if('dedup'in s)F.dedup=s.dedup;if('fav'in s)F.fav=s.fav;if(s.mapMode&&['vec','std','sat'].includes(s.mapMode))setMapMode(s.mapMode);
   let k='s',i=-1;if(s.k){k=A[s.k[0]]?s.k[0]:'s';let m=600;A[k].forEach((x,j)=>{if(x[0]==s.k[1]){const dd=dist(x[2],x[3],s.k[2],s.k[3]);if(dd<m){m=dd;i=j}}})}
   const demo=i<0;if(demo){k='s';i=ST.findIndex(x=>x[0]=='静安寺')}setHome(k,i);if(demo){H.demo=1;try{localStorage.removeItem('sh-transit')}catch{}render()}
+  loadUserPlaces();
 }catch(x){console.error(x);body.innerHTML='<p>노선 데이터를 불러오지 못했습니다. data/bundle.js 파일이 같은 폴더에 있는지 확인해 주세요.</p>'}})();
 }
 </script>
