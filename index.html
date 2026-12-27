@@ -123,6 +123,7 @@ svg{flex:none;vertical-align:middle}
 .tg.ver-dir{background:light-dark(#eef1f5,#202c36);color:light-dark(#4b5e6e,#b4c4d2)}
 .tg.ver-2026{background:light-dark(#e8f5ee,#133023);color:light-dark(#1f6f45,#7ce0a8)}
 .tg.ar{background:light-dark(#e6f2ef,#183631);color:var(--head)}
+.tg.cm-b{background:light-dark(#e9f5f2,#16322e);color:var(--head)}
 .dup{font-size:11px;color:var(--mute);font-weight:600}
 .memo-prev{font-size:12px;color:var(--head);background:var(--soft);border-radius:6px;padding:2px 7px;margin:3px 0;display:inline-block}
 
@@ -134,6 +135,8 @@ h3{font-size:14.5px;font-weight:800;margin:18px 0 8px}
 .chip:hover{box-shadow:inset 0 0 0 2px var(--head)}
 .btn{display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:0 13px;border-radius:10px;background:var(--head);color:var(--head-ink);text-decoration:none;font-weight:700;font-size:13.5px}
 .btn.g{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.btn.dp{background:light-dark(#ff6633,#e05a2b);color:#fff}
+.btn.dp:hover{filter:brightness(.95)}
 .btn.on-fav{background:var(--acc);color:#fff}
 .btn.on-done{background:var(--h1);color:#fff}
 .btn.del{background:#c92a2a;color:#fff}
@@ -177,6 +180,24 @@ h3{font-size:14.5px;font-weight:800;margin:18px 0 8px}
 .memo-box small{display:block;font-size:11.5px;color:var(--mute);margin-top:3px}
 .del-box{margin-top:10px;padding:11px 12px;border-radius:10px;background:light-dark(#fdf3ec,#322015);border:1px solid light-dark(#f2d2bc,#593622);display:grid;gap:8px}
 .del-box input{height:38px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px;font-size:14px}
+
+.cmt-wrap{margin:16px 0 6px;padding-top:14px;border-top:1px solid var(--line)}
+.cmt-wrap>h3{margin:0 0 10px;display:flex;align-items:center;gap:6px}
+.cmt-list{display:grid;gap:8px;margin-bottom:10px}
+.cmt-empty{font-size:13px;color:var(--mute);padding:12px;border-radius:10px;background:var(--surface);border:1px dashed var(--line);text-align:center}
+.cmt-item{padding:10px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.cmt-hd{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.cmt-hd b{font-size:13px;color:var(--ink)}
+.cmt-dt{font-size:11.5px;color:var(--mute);margin-left:auto}
+.cmt-del-btn{font-size:11.5px;font-weight:700;color:var(--mute);padding:2px 6px;border-radius:6px}
+.cmt-del-btn:hover{color:var(--acc);background:var(--bg)}
+.cmt-body{font-size:13.5px;line-height:1.5;color:var(--ink);white-space:pre-wrap;word-break:break-word}
+.cmt-item .del-box{margin-top:8px;padding:9px 10px}
+.cmt-form{display:grid;gap:8px;padding:12px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.cmt-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cmt-form input,.cmt-form textarea{width:100%;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);padding:8px 10px;font-size:13.5px}
+.cmt-form textarea{min-height:66px;resize:vertical}
+.cmt-form .af-msg{margin:0}
 
 .ln{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:50px;padding:7px 0;border-bottom:1px solid var(--line)}
 .ln:hover{background:var(--soft)}
@@ -300,7 +321,7 @@ dialog .dlg-big{width:100%;height:44px;border-radius:12px;background:var(--soft)
 <header id="topbar">
   <button class="brand" data-a="home" aria-label="처음 화면으로">
     <svg width="30" height="30" viewBox="0 0 36 36"><path fill="#00816a" d="M1 10L12 5V30L1 35ZM23 10L35 5V30L23 35Z"/><path fill="#63c6a2" d="M12 5L23 10V35L12 30Z"/><path fill="#ff7359" stroke="#fff" stroke-width="1.6" d="M19 22Q1 1 19 1Q37 1 19 22"/><circle cx="19" cy="9" r="3.3" fill="#fff"/></svg>
-    <span>상하이 어디가지?</span><small>v7</small>
+    <span>상하이 어디가지?</span><small>v8</small>
   </button>
   <div class="tbar-r">
     <button class="tb-btn" id="hdr-fav" data-a="hdrfav" aria-label="찜한 장소"></button>
@@ -426,6 +447,7 @@ const ICATS=[
 let ST,LN,SP,RT,PL,HM,BR=[],stLines=[],spRoutes=[],idx=[],H=null,V={t:'home'},tab='places',lim=40,mapMode='vec';
 let pickM=null,pickPt=null,addCat='f',addTags=new Set();
 let sheetUrl='',sheetStatus='loading',sheetCount=0,csvParsed=[];
+let commentCnt=new Map(),commentCache=new Map();
 let F={c:{m:1,f:1,s:1},scope:'direct',area:'all',tag:'',cur:true,mich:false,dedup:true,fav:false,q:''};
 let U={fav:{},done:{},memo:{}};
 try{const u=JSON.parse(localStorage.getItem('sh-transit-user'));if(u)U={fav:u.fav||{},done:u.done||{},memo:u.memo||{}}}catch{}
@@ -689,7 +711,7 @@ function path(p){const{D,P,N}=H.dj;let b=null;for(const[j,d]of p.st)for(const e 
 
 // UI 헬퍼
 const sY=i=>`${esc(yk(ST[i]))} <span class="zh">${esc(ST[i][0])}</span>`,sN=i=>`${esc(kS(ST[i]))} <span class="zh">${esc(ST[i][0])}</span>`,bN=i=>`${esc(koS(SP[i]))} <span class="zh">${esc(SP[i][0])}</span>`;
-const SRC=`<details class="src"><summary>데이터 출처와 기준</summary><p>노선·정류장·기본 위치는 OpenStreetMap(ODbL)과 가오더 지도 노선도를 대조했고, 주요 명소·한식당 좌표는 OSM/단지 경계 기준으로 보정했습니다.</p><p><b>후기·출처 원칙</b>: 기계적으로 반복 생성한 후기 문구는 모두 제거했으며, 확인된 매체·유튜버 영상·공식 발표(미슐랭 2026 등)의 <b>실제 출처 링크</b>를 상세 화면에 표시합니다. 미확인 식당은 <b>영업 확인 필요</b> 또는 <b>업소록 확인</b> 뱃지로 구분합니다.</p><p><b>지도 모드</b>: 기본(오프라인 벡터), 일반(OpenStreetMap), 위성(Esri World Imagery).</p><p><b>사용자 추가·구글 시트</b>: <b>+ 추가</b>와 <b>시트·CSV</b>는 Supabase 공용 DB 및 구글 시트와 연동되며, 수정·삭제 시 모임 비밀번호(서버 bcrypt 검증)가 필요합니다.</p><p>거리·소요시간(약 N분)은 직선거리와 정거장 수 기반 추정치입니다. 찜·가봄·내 메모는 현재 브라우저에 저장됩니다.</p></details>`;
+const SRC=`<details class="src"><summary>데이터 출처와 기준</summary><p>노선·정류장·기본 위치는 OpenStreetMap(ODbL)과 가오더 지도 노선도를 대조했고, 주요 명소·한식당 좌표는 OSM/단지 경계 기준으로 보정했습니다.</p><p><b>후기·출처 원칙</b>: 기계적으로 반복 생성한 후기 문구는 모두 제거했으며, 확인된 매체·유튜버 영상·공식 발표(미슐랭 2026 등)의 <b>실제 출처 링크</b>를 상세 화면에 표시합니다. 미확인 식당은 <b>영업 확인 필요</b> 또는 <b>업소록 확인</b> 뱃지로 구분합니다.</p><p><b>지도 모드</b>: 기본(오프라인 벡터), 일반(OpenStreetMap), 위성(Esri World Imagery).</p><p><b>다중뎬핑·방문 댓글</b>: 상세 화면의 <b>다중뎬핑</b> 버튼은 해당 상호명으로 상하이 다중뎬핑 검색 페이지를 엽니다(실시간 평점 자동 수집 없음). <b>방문 댓글</b>은 Supabase 공용 DB에 저장되어 모두에게 보이며, 작성·삭제 시 모임 비밀번호(서버 bcrypt 검증)가 필요합니다.</p><p><b>사용자 추가·구글 시트</b>: <b>+ 추가</b>와 <b>시트·CSV</b>는 Supabase 공용 DB 및 구글 시트와 연동되며, 수정·삭제 시 모임 비밀번호(서버 bcrypt 검증)가 필요합니다.</p><p>거리·소요시간(약 N분)은 직선거리와 정거장 수 기반 추정치입니다. 찜·가봄·내 메모는 현재 브라우저에 저장됩니다.</p></details>`;
 
 function thumbFor(p){
   if(p.tags.includes('kr'))return{bg:'#ffede4',c:'#e45e3e',ico:'food'};
@@ -832,11 +854,13 @@ function card(p,extraCnt){
   if(p.tags.includes('sheet'))badges.push(`<span class="tg sheet">시트연동</span>`);
   if(p.c=='m'&&p.fc)badges.push(`<span class="tg ar">맛집 ${p.fc}</span>`);
   else if(p.mall)badges.push(`<span class="tg">${esc(p.mall)}</span>`);
+  const cc=commentCnt.get(p.key)||0;
+  if(cc)badges.push(`<span class="tg cm-b">💬 ${cc}</span>`);
   return`<div class="pcard">
   <button class="pcard-main" data-a="place" data-p="${p.i}">
     <span class="pthumb" style="background:${th.bg};color:${th.c}">${ico(th.ico,26)}</span>
     <span class="pinfo">
-      <span class="zh-line"><span class="zh">${esc(p.zh)}</span>${badges.slice(0,3).join('')}</span>
+      <span class="zh-line"><span class="zh">${esc(p.zh)}</span>${badges.slice(0,4).join('')}</span>
       <strong>${done}${esc(p.ko)}${extraCnt>0?` <span class="dup">외 ${extraCnt}곳</span>`:''}</strong>
       <p>${esc(p.why||p.d)}</p>
       ${memo?`<span class="memo-prev">메모: ${esc(memo)}</span>`:''}
@@ -922,9 +946,88 @@ function vPlace(){
   else h+='<p class="note">집 근처에서 환승 없이 가는 버스는 자료에 없습니다.</p>';
 
   const nm=encodeURIComponent(p.zh),isFav=!!U.fav[p.key],isDone=!!U.done[p.key],memo=U.memo[p.key]||'';
-  const delHtml=p.isUser?`<div style="margin-top:12px"><button class="btn g" data-a="delopen" style="color:var(--acc)">이 장소 삭제</button><div id="del-box" class="del-box" hidden><small style="font-weight:700">삭제하려면 모임 비밀번호를 입력하세요.</small><input id="del-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="비밀번호 4자리" value="${esc(sessionStorage.getItem('sh-pin')||'')}"><div class="row"><button class="btn del" data-a="delconf" data-id="${esc(p.uid)}">삭제 확인</button><button class="btn g" data-a="delcancel">취소</button></div><div id="del-msg" class="af-msg err" hidden></div></div></div>`:'';
-  body.innerHTML=`${back}<h2 class="dt-h">${esc(p.ko)}</h2><p class="row" style="margin-top:4px"><span class="tg ar">${AREA_SHORT[p.area]||CAT[p.c]}</span>${p.tags.map(t=>TAG_LBL[t]?`<span class="tg${t=='yt'?' yt':t=='user'?' user':t=='sheet'?' sheet':''}">${TAG_LBL[t]}</span>`:'').join('')}<span class="zh" style="font-size:14px">${esc(p.zh)}</span></p>${verBanner}${recHtml}<div class="row" style="margin:10px 0"><a class="btn" target="_blank" rel="noopener" href="https://uri.amap.com/marker?position=${p.lng},${p.lat}&name=${nm}&coordinate=wgs84&callnative=1">가오더 지도</a><button class="btn g" data-a="copy" data-t="${esc(p.zh)}">이름 복사</button><button class="btn ${isFav?'on-fav':'g'}" data-a="fav" data-k="${esc(p.key)}">${isFav?'♥ 찜됨':'♡ 찜'}</button><button class="btn ${isDone?'on-done':'g'}" data-a="done" data-k="${esc(p.key)}">${isDone?'✓ 가봄':'가봄'}</button></div><div class="memo-box"><input id="pmemo" type="text" data-k="${esc(p.key)}" value="${esc(memo)}" placeholder="내 메모 남기기 (브라우저 자동 저장)"><small id="pmemo-st">현재 기기에만 저장됩니다.</small></div>${delHtml}${mallSec}<h3>${esc(homeName())}에서 가는 길</h3>${h}`+SRC;
+  const savedPin=sessionStorage.getItem('sh-pin')||'',savedAuthor=localStorage.getItem('sh-author')||'';
+  const delHtml=p.isUser?`<div style="margin-top:12px"><button class="btn g" data-a="delopen" style="color:var(--acc)">이 장소 삭제</button><div id="del-box" class="del-box" hidden><small style="font-weight:700">삭제하려면 모임 비밀번호를 입력하세요.</small><input id="del-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="비밀번호 4자리" value="${esc(savedPin)}"><div class="row"><button class="btn del" data-a="delconf" data-id="${esc(p.uid)}">삭제 확인</button><button class="btn g" data-a="delcancel">취소</button></div><div id="del-msg" class="af-msg err" hidden></div></div></div>`:'';
+  const cmtHtml=`<section class="cmt-wrap" aria-label="방문 댓글"><h3>💬 방문 댓글 <span id="cmt-cnt" class="zh"></span></h3><div id="cmt-list" class="cmt-list"><p class="cmt-empty">댓글을 불러오는 중입니다...</p></div><div class="cmt-form"><div class="cmt-row"><input id="cmt-author" type="text" maxlength="40" placeholder="닉네임 (예: 민지엄마)" value="${esc(savedAuthor)}"><input id="cmt-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="모임 비밀번호 4자리" value="${esc(savedPin)}"></div><textarea id="cmt-body" maxlength="500" placeholder="다녀오신 후기나 팁을 남겨주세요 (모두와 공유됩니다)"></textarea><div id="cmt-msg" class="af-msg" hidden></div><button type="button" class="btn sub" id="cmt-sub" data-a="cmtsub" data-k="${esc(p.key)}">댓글 남기기</button></div></section>`;
+  body.innerHTML=`${back}<h2 class="dt-h">${esc(p.ko)}</h2><p class="row" style="margin-top:4px"><span class="tg ar">${AREA_SHORT[p.area]||CAT[p.c]}</span>${p.tags.map(t=>TAG_LBL[t]?`<span class="tg${t=='yt'?' yt':t=='user'?' user':t=='sheet'?' sheet':''}">${TAG_LBL[t]}</span>`:'').join('')}<span class="zh" style="font-size:14px">${esc(p.zh)}</span></p>${verBanner}${recHtml}<div class="row" style="margin:10px 0"><a class="btn" target="_blank" rel="noopener" href="https://uri.amap.com/marker?position=${p.lng},${p.lat}&name=${nm}&coordinate=wgs84&callnative=1">가오더 지도</a><a class="btn dp" target="_blank" rel="noopener" href="https://www.dianping.com/search/keyword/1/0_${nm}">다중뎬핑</a><button class="btn g" data-a="copy" data-t="${esc(p.zh)}">이름 복사</button><button class="btn ${isFav?'on-fav':'g'}" data-a="fav" data-k="${esc(p.key)}">${isFav?'♥ 찜됨':'♡ 찜'}</button><button class="btn ${isDone?'on-done':'g'}" data-a="done" data-k="${esc(p.key)}">${isDone?'✓ 가봄':'가봄'}</button></div><div class="memo-box"><input id="pmemo" type="text" data-k="${esc(p.key)}" value="${esc(memo)}" placeholder="내 메모 남기기 (브라우저 자동 저장)"><small id="pmemo-st">현재 기기에만 저장됩니다.</small></div>${delHtml}${cmtHtml}${mallSec}<h3>${esc(homeName())}에서 가는 길</h3>${h}`+SRC;
   map.fitBounds(L.latLngBounds(pts).pad(.14),{animate:false,maxZoom:15});
+  if(commentCache.has(p.key))renderComments(p.key);
+  loadPlaceComments(p.key);
+}
+
+const fmtDt=iso=>{const d=new Date(iso);if(isNaN(d))return'';return`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`};
+async function loadCommentCounts(){
+  if(!SB_URL||!SB_KEY)return;
+  try{
+    const res=await fetch(`${SB_URL}/rest/v1/place_comments?select=place_key`,{headers:{apikey:SB_KEY}});
+    if(!res.ok)return;
+    const rows=await res.json();
+    const m=new Map();
+    for(const r of rows)m.set(r.place_key,(m.get(r.place_key)||0)+1);
+    commentCnt=m;
+    if(m.size&&V.t=='home'&&tab=='places')render();
+  }catch(e){console.warn('comment counts load failed:',e)}
+}
+async function loadPlaceComments(key){
+  if(!SB_URL||!SB_KEY)return;
+  try{
+    const res=await fetch(`${SB_URL}/rest/v1/place_comments?place_key=eq.${encodeURIComponent(key)}&order=created_at.desc&limit=50`,{headers:{apikey:SB_KEY}});
+    if(!res.ok)throw Error('HTTP '+res.status);
+    const rows=await res.json();
+    commentCache.set(key,rows);
+    if(rows.length)commentCnt.set(key,rows.length);else commentCnt.delete(key);
+    if(V.t=='place'&&PL[V.p]?.key===key)renderComments(key);
+  }catch(e){
+    console.warn('place_comments load failed:',e);
+    const el=$('cmt-list');
+    if(el&&V.t=='place'&&PL[V.p]?.key===key&&!commentCache.has(key))el.innerHTML='<p class="cmt-empty">댓글을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>';
+  }
+}
+function renderComments(key){
+  const list=$('cmt-list'),cnt=$('cmt-cnt');
+  if(!list)return;
+  const rows=commentCache.get(key)||[];
+  if(cnt)cnt.textContent=rows.length?`${rows.length}개`:'';
+  if(!rows.length){list.innerHTML='<p class="cmt-empty">아직 댓글이 없어요. 첫 방문 후기를 남겨보세요!</p>';return}
+  const savedPin=sessionStorage.getItem('sh-pin')||'';
+  list.innerHTML=rows.map(r=>`<div class="cmt-item" data-cid="${esc(r.id)}"><div class="cmt-hd"><b>${esc(r.author||'익명')}</b><span class="cmt-dt">${fmtDt(r.created_at)}</span><button type="button" class="cmt-del-btn" data-a="cmtdelopen" data-cid="${esc(r.id)}">삭제</button></div><p class="cmt-body">${esc(r.body)}</p><div id="cdel-${esc(r.id)}" class="del-box" hidden><small style="font-weight:700">삭제하려면 모임 비밀번호를 입력하세요.</small><input id="cdel-pin-${esc(r.id)}" type="password" inputmode="numeric" autocomplete="off" placeholder="비밀번호 4자리" value="${esc(savedPin)}"><div class="row"><button type="button" class="btn del" data-a="cmtdelconf" data-cid="${esc(r.id)}" data-k="${esc(key)}">삭제 확인</button><button type="button" class="btn g" data-a="cmtdelcancel" data-cid="${esc(r.id)}">취소</button></div><div id="cdel-msg-${esc(r.id)}" class="af-msg err" hidden></div></div></div>`).join('');
+}
+const setCmtMsg=(txt,err)=>{const m=$('cmt-msg');if(!m)return;m.hidden=false;m.className='af-msg '+(err?'err':'ok');m.textContent=txt};
+async function submitComment(key){
+  const author=($('cmt-author')?.value||'').trim(),pin=($('cmt-pin')?.value||'').trim(),bodyTxt=($('cmt-body')?.value||'').trim();
+  if(!bodyTxt)return setCmtMsg('댓글 내용을 입력해 주세요.',true);
+  if(!pin)return setCmtMsg('모임 비밀번호를 입력해 주세요.',true);
+  if(author)try{localStorage.setItem('sh-author',author)}catch{}
+  const btn=$('cmt-sub');if(btn){btn.disabled=true;btn.textContent='등록 중...'}
+  try{
+    const res=await fetch(`${SB_URL}/rest/v1/rpc/add_place_comment`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_pin:pin,p_place_key:key,p_author:author||'익명',p_body:bodyTxt})});
+    const txt=await res.text();
+    if(!res.ok)return setCmtMsg(txt.includes('INVALID_PIN')?'비밀번호가 올바르지 않습니다.':'등록 실패: '+txt.slice(0,100),true);
+    sessionStorage.setItem('sh-pin',pin);
+    const row=JSON.parse(txt);
+    const prev=commentCache.get(key)||[];
+    const next=[row,...prev];
+    commentCache.set(key,next);
+    commentCnt.set(key,next.length);
+    if($('cmt-body'))$('cmt-body').value='';
+    renderComments(key);
+    setCmtMsg('댓글을 등록했습니다.',false);
+  }catch{setCmtMsg('네트워크 오류가 발생했습니다.',true)}
+  finally{if($('cmt-sub')){$('cmt-sub').disabled=false;$('cmt-sub').textContent='댓글 남기기'}}
+}
+async function confirmDeleteComment(cid,key){
+  const pin=($('cdel-pin-'+cid)?.value||'').trim(),dm=$('cdel-msg-'+cid),showErr=t=>{if(dm){dm.hidden=false;dm.textContent=t}};
+  if(!pin)return showErr('비밀번호를 입력해 주세요.');
+  try{
+    const res=await fetch(`${SB_URL}/rest/v1/rpc/delete_place_comment`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_pin:pin,p_id:cid})});
+    const txt=await res.text();
+    if(!res.ok)return showErr(txt.includes('INVALID_PIN')?'비밀번호가 올바르지 않습니다.':'삭제 실패: '+txt.slice(0,100));
+    sessionStorage.setItem('sh-pin',pin);
+    const next=(commentCache.get(key)||[]).filter(r=>r.id!==cid);
+    commentCache.set(key,next);
+    if(next.length)commentCnt.set(key,next.length);else commentCnt.delete(key);
+    renderComments(key);
+  }catch{showErr('네트워크 오류가 발생했습니다.')}
 }
 
 function vAdd(){
@@ -1069,6 +1172,10 @@ document.addEventListener('click',e=>{
     delopen(){const b=$('del-box');if(b)b.hidden=!b.hidden},
     delcancel(){const b=$('del-box');if(b)b.hidden=true},
     delconf(){confirmDeletePlace(d.id)},
+    cmtsub(){submitComment(d.k)},
+    cmtdelopen(){const b=$('cdel-'+d.cid);if(b)b.hidden=!b.hidden},
+    cmtdelcancel(){const b=$('cdel-'+d.cid);if(b)b.hidden=true},
+    cmtdelconf(){confirmDeleteComment(d.cid,d.k)},
     pre(){$('orig-dlg').close();const i=ST.findIndex(s=>s[0]==d.z);if(i>=0)setHome('s',i)}
   })[d.a]?.();
 });
@@ -1138,7 +1245,7 @@ matchMedia('(prefers-color-scheme:dark)').addEventListener('change',retheme);
   if(s.tab)tab=s.tab;if(s.c)F.c=s.c;if(s.scope)F.scope=s.scope;if(s.area)F.area=s.area;if('tag'in s)F.tag=s.tag;if('cur'in s)F.cur=s.cur;if('mich'in s)F.mich=s.mich;if('dedup'in s)F.dedup=s.dedup;if('fav'in s)F.fav=s.fav;if(s.mapMode&&['vec','std','sat'].includes(s.mapMode))setMapMode(s.mapMode);
   let k='s',i=-1;if(s.k){k=A[s.k[0]]?s.k[0]:'s';let m=600;A[k].forEach((x,j)=>{if(x[0]==s.k[1]){const dd=dist(x[2],x[3],s.k[2],s.k[3]);if(dd<m){m=dd;i=j}}})}
   const demo=i<0;if(demo){k='s';i=ST.findIndex(x=>x[0]=='静安寺')}setHome(k,i);if(demo){H.demo=1;try{localStorage.removeItem('sh-transit')}catch{}render()}
-  loadUserPlaces();loadSheetPlaces();
+  loadUserPlaces();loadSheetPlaces();loadCommentCounts();
 }catch(x){console.error(x);body.innerHTML='<p class="note">노선 데이터를 불러오지 못했습니다. data/bundle.js 파일이 같은 폴더에 있는지 확인해 주세요.</p>'}})();
 }
 </script>
