@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shmap-v12';
+const CACHE_NAME = 'shmap-v12b';
 const PRECACHE = [
   './',
   './index.html',
