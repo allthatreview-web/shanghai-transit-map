@@ -78,11 +78,12 @@ svg{flex:none;vertical-align:middle}
 .seg-sw button{height:30px;padding:0 10px;border-radius:8px;font-size:12.5px;font-weight:700;color:var(--mute);white-space:nowrap}
 .seg-sw button[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px #0002}
 
-.pills{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 6px}
-.pills::-webkit-scrollbar{display:none}
-.pill{flex:none;height:33px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:12.5px;font-weight:600;white-space:nowrap}
+.pills{display:flex;flex-wrap:wrap;gap:5px;padding:2px 0 6px}
+.pill{flex:none;height:30px;padding:0 10px;border-radius:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:12px;font-weight:600;white-space:nowrap}
 .pill[aria-pressed=true]{background:var(--head);border-color:var(--head);color:var(--head-ink)}
 .pill[data-tag=yt][aria-pressed=true]{background:#c92a2a;border-color:#c92a2a;color:#fff}
+.pill[data-tag=hotel][aria-pressed=true]{background:#2451a6;border-color:#2451a6;color:#fff}
+.pill[data-tag=spa][aria-pressed=true]{background:#c85a17;border-color:#c85a17;color:#fff}
 .pill[data-t=mich][aria-pressed=true]{background:var(--ms);border-color:var(--ms);color:#fff}
 .pill[data-tag=user][aria-pressed=true]{background:#0b7285;border-color:#0b7285;color:#fff}
 .pill[data-tag=sheet][aria-pressed=true]{background:#1b7a43;border-color:#1b7a43;color:#fff}
