@@ -208,6 +208,13 @@ h3{font-size:14.5px;font-weight:800;margin:18px 0 8px}
 .cmt-form input,.cmt-form textarea{width:100%;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);padding:8px 10px;font-size:13.5px}
 .cmt-form textarea{min-height:66px;resize:vertical}
 .cmt-form .af-msg{margin:0}
+.cmt-tags-pick{display:flex;flex-wrap:wrap;gap:6px}
+.cmt-tags-pick button{min-height:30px;padding:0 10px;border-radius:16px;font-size:12px;font-weight:700;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.cmt-tags-pick button[aria-pressed=true]{background:var(--head);color:var(--head-ink);border-color:var(--head)}
+.cmt-sum{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:2px}
+.cmt-item-tags{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 5px}
+.cmt-tg{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:12px;background:var(--soft);color:var(--head)}
+.card-hrs{display:block;font-size:11.5px;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .ln{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:50px;padding:7px 0;border-bottom:1px solid var(--line)}
 .ln:hover{background:var(--soft)}
@@ -348,7 +355,7 @@ dialog .dlg-big{width:100%;height:44px;border-radius:12px;background:var(--soft)
 <header id="topbar">
   <button class="brand" data-a="home" aria-label="처음 화면으로">
     <svg width="30" height="30" viewBox="0 0 36 36"><path fill="#00816a" d="M1 10L12 5V30L1 35ZM23 10L35 5V30L23 35Z"/><path fill="#63c6a2" d="M12 5L23 10V35L12 30Z"/><path fill="#ff7359" stroke="#fff" stroke-width="1.6" d="M19 22Q1 1 19 1Q37 1 19 22"/><circle cx="19" cy="9" r="3.3" fill="#fff"/></svg>
-    <span>상하이 어디가지?</span><small>v11</small>
+    <span>상하이 어디가지?</span><small>v12</small>
   </button>
   <div class="tbar-r">
     <button class="tb-btn" data-a="noticedlg" aria-label="사이트 안내 및 공지"><span id="info-ico"></span><span class="tb-lbl-hide">안내</span></button>
@@ -389,7 +396,7 @@ dialog .dlg-big{width:100%;height:44px;border-radius:12px;background:var(--soft)
     <button data-a="zhome" aria-label="출발지로 이동"></button>
   </div>
   <button type="button" id="map-area-btn" class="floating map-area-btn" data-a="mapbounds" aria-pressed="false">이 지도 안에서 찾기</button>
-  <div id="mapmsg" class="map-msg" hidden>타일을 불러오지 못했습니다. 오프라인 상태이거나 연결이 차단되었을 수 있습니다.</div>
+  <div id="mapmsg" class="map-msg" hidden>타일을 불러오지 못했습니다. 오프라인이거나 중국 내 무VPN 환경이라면 '기본' 지도를 사용해 주세요.</div>
   <div id="pickmsg" class="pick-msg" hidden>지도를 클릭해 새 장소 위치를 찍어주세요</div>
   <button class="map-tog" data-a="maptog" id="maptog">지도 접기</button>
 </div>
@@ -477,7 +484,11 @@ const ICATS=[
 let ST,LN,SP,RT,PL,HM,BR=[],stLines=[],spRoutes=[],idx=[],H=null,V={t:'home'},tab='places',lim=40,mapMode='vec';
 let pickM=null,pickPt=null,addCat='f',addTags=new Set();
 let sheetUrl='',sheetStatus='loading',sheetCount=0,csvParsed=[],adminUnlocked=false,sharedFavKeys=null;
-let commentCnt=new Map(),commentCache=new Map();
+let commentCnt=new Map(),commentCache=new Map(),cmtTags=new Set();
+const CMT_TAGS=[['revisit','👍 재방문 추천'],['kids','👶 아이와 좋음'],['wait','⏳ 대기 김'],['stroller','🅿️ 유모차 편함'],['value','💰 가성비 좋음']];
+const CMT_TAG_MAP=Object.fromEntries(CMT_TAGS);
+const fetchT=(url,opts={},ms=5000)=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms);return fetch(url,{...opts,signal:ac.signal}).finally(()=>clearTimeout(tm))};
+const shortHrs=h=>{if(!h)return'';const parts=String(h).split(/\s*·\s*/).map(x=>x.trim()).filter(Boolean);const pick=parts.find(x=>/\d{1,2}:\d{2}|24시간/.test(x))||parts.find(x=>/무료|유료|휴관|공연|운항|예약/.test(x))||'';if(!pick)return'';const s=pick.replace(/^영업:\s*/,'').trim();return s.length>28?s.slice(0,27)+'…':s};
 let F={c:{m:1,f:1,s:1},scope:'all',area:'all',tag:'',cur:true,mich:false,dedup:false,fav:false,u30:false,indoor:false,free:false,q:'',bounds:null};
 let mapBoundsMoved=false,lastBoundCnt=0;
 let U={fav:{},done:{},memo:{}};
@@ -597,7 +608,7 @@ function rowToPlace(r,i){
 async function loadUserPlaces(){
   if(!SB_URL||!SB_KEY)return;
   try{
-    const res=await fetch(`${SB_URL}/rest/v1/user_places?select=*&order=created_at.desc`,{headers:{apikey:SB_KEY}});
+    const res=await fetchT(`${SB_URL}/rest/v1/user_places?select=*&order=created_at.desc`,{headers:{apikey:SB_KEY}});
     if(!res.ok)throw Error('HTTP '+res.status);
     const rows=await res.json();
     const basePl=PL.filter(p=>!p.isUser);
@@ -673,13 +684,13 @@ function csvRowsToObjects(text){
 }
 async function loadSheetPlaces(manualUrl){
   if(manualUrl===undefined){
-    try{const r=await fetch(`${SB_URL}/rest/v1/app_settings?key=eq.gsheet_csv_url&select=value`,{headers:{apikey:SB_KEY}});if(r.ok){const j=await r.json();sheetUrl=j[0]?.value||''}}catch{}
+    try{const r=await fetchT(`${SB_URL}/rest/v1/app_settings?key=eq.gsheet_csv_url&select=value`,{headers:{apikey:SB_KEY}});if(r.ok){const j=await r.json();sheetUrl=j[0]?.value||''}}catch{}
   }else{sheetUrl=manualUrl}
   const csvUrl=toCsvUrl(sheetUrl);
   if(!csvUrl){sheetStatus='empty';sheetCount=0;if(V.t=='sync')vSync();return}
   sheetStatus='loading';
   try{
-    const res=await fetch(csvUrl,{cache:'no-store'});
+    const res=await fetchT(csvUrl,{cache:'no-store'});
     if(res.status==401||res.status==403){sheetStatus='private';sheetCount=0;if(V.t=='sync')vSync();return}
     if(!res.ok)throw Error('HTTP '+res.status);
     const txt=await res.text();
@@ -948,6 +959,7 @@ function card(p,extraCnt){
   const vb=VER_BADGE[p.ver];
   const badges=[];
   if(p.m)badges.push(mBadge(p.m));
+  if(p.amap_r)badges.push(`<span class="tg amap-r" title="2026.12 고덕지도 기준">★ ${esc(p.amap_r)}</span>`);
   if(vb&&p.ver!='2026')badges.push(`<span class="tg ${vb[0]}">${vb[1]}</span>`);
   if(p.tags.includes('yt'))badges.push(`<span class="tg yt">유튜버</span>`);
   if(p.tags.includes('user'))badges.push(`<span class="tg user">직접추가</span>`);
@@ -956,6 +968,7 @@ function card(p,extraCnt){
   else if(p.mall)badges.push(`<span class="tg">${esc(p.mall)}</span>`);
   const cc=commentCnt.get(p.key)||0;
   if(cc)badges.push(`<span class="tg cm-b">💬 ${cc}</span>`);
+  const sh=shortHrs(p.hours);
   return`<div class="pcard">
   <button class="pcard-main" data-a="place" data-p="${p.i}">
     <span class="pthumb" style="background:${th.bg};color:${th.c}">${ico(th.ico,26)}</span>
@@ -963,6 +976,7 @@ function card(p,extraCnt){
       ${badges.length?`<span class="zh-line">${badges.slice(0,4).join('')}</span>`:''}
       <strong>${done}${esc(p.ko)}${hanInline(p)}${extraCnt>0?` <span class="dup">외 ${extraCnt}곳</span>`:''}</strong>
       <p>${esc(p.why||p.d)}</p>
+      ${sh?`<span class="card-hrs">🕒 ${esc(sh)}</span>`:''}
       ${memo?`<span class="memo-prev">메모: ${esc(memo)}</span>`:''}
       <div>${wayShort(p)}</div>
     </span>
@@ -1051,8 +1065,9 @@ function vPlace(){
   const nm=encodeURIComponent(p.zh),fnm=encodeURIComponent(homeName()),isFav=!!U.fav[p.key],isDone=!!U.done[p.key],memo=U.memo[p.key]||'';
   const navUrl=`https://uri.amap.com/navigation?from=${H.lng},${H.lat},${fnm}&to=${p.lng},${p.lat},${nm}&mode=bus&coordinate=wgs84&callnative=1`;
   const myPin=sessionStorage.getItem('sh-my-pin')||'',savedAuthor=localStorage.getItem('sh-author')||'';
+  cmtTags.clear();
   const delHtml=p.isUser?`<div style="margin-top:12px"><button class="btn g" data-a="delopen" style="color:var(--acc)">이 장소 삭제</button><div id="del-box" class="del-box" hidden><small style="font-weight:700">작성 시 입력한 비밀번호를 입력하세요.</small><input id="del-pin" type="password" maxlength="20" autocomplete="off" placeholder="비밀번호 입력" value=""><div class="row"><button class="btn del" data-a="delconf" data-id="${esc(p.uid)}">삭제 확인</button><button class="btn g" data-a="delcancel">취소</button></div><div id="del-msg" class="af-msg err" hidden></div></div></div>`:'';
-  const cmtHtml=`<section class="cmt-wrap" aria-label="방문 댓글"><h3>💬 방문 댓글 <span id="cmt-cnt" class="zh"></span></h3><div id="cmt-list" class="cmt-list"><p class="cmt-empty">댓글을 불러오는 중입니다...</p></div><div class="cmt-form"><div class="cmt-row"><input id="cmt-author" type="text" maxlength="40" placeholder="닉네임 (예: 민지엄마)" value="${esc(savedAuthor)}"><input id="cmt-pin" type="password" maxlength="20" autocomplete="off" placeholder="삭제용 비밀번호 (4자리 이상)" value="${esc(myPin)}"></div><textarea id="cmt-body" maxlength="500" placeholder="다녀오신 후기나 팁을 남겨주세요 (모두와 공유됩니다)"></textarea><small class="note" style="margin:0">작성 시 정한 비밀번호로 본인 댓글만 삭제할 수 있습니다.</small><div id="cmt-msg" class="af-msg" hidden></div><button type="button" class="btn sub" id="cmt-sub" data-a="cmtsub" data-k="${esc(p.key)}">댓글 남기기</button></div></section>`;
+  const cmtHtml=`<section class="cmt-wrap" aria-label="방문 댓글"><h3>💬 방문 댓글 <span id="cmt-cnt" class="zh"></span></h3><div id="cmt-list" class="cmt-list"><p class="cmt-empty">댓글을 불러오는 중입니다...</p></div><div class="cmt-form"><div class="cmt-row"><input id="cmt-author" type="text" maxlength="40" placeholder="닉네임 (예: 민지엄마)" value="${esc(savedAuthor)}"><input id="cmt-pin" type="password" maxlength="20" autocomplete="off" placeholder="삭제용 비밀번호 (4자리 이상)" value="${esc(myPin)}"></div><div class="cmt-tags-pick" role="group" aria-label="한 줄 태그 선택">${CMT_TAGS.map(([k,lb])=>`<button type="button" data-a="cmttag" data-t="${k}" aria-pressed="false">${lb}</button>`).join('')}</div><textarea id="cmt-body" maxlength="500" placeholder="다녀오신 후기나 팁을 남겨주세요 (모두와 공유됩니다)"></textarea><small class="note" style="margin:0">작성 시 정한 비밀번호로 본인 댓글만 삭제할 수 있습니다.</small><div id="cmt-msg" class="af-msg" hidden></div><button type="button" class="btn sub" id="cmt-sub" data-a="cmtsub" data-k="${esc(p.key)}">댓글 남기기</button></div></section>`;
   const actRow=`<div class="row" style="margin:10px 0"><a class="btn nav" target="_blank" rel="noopener" href="${navUrl}">가오더 길찾기</a><a class="btn" target="_blank" rel="noopener" href="https://uri.amap.com/marker?position=${p.lng},${p.lat}&name=${nm}&coordinate=wgs84&callnative=1">가오더 지도</a><a class="btn dp" target="_blank" rel="noopener" href="https://www.dianping.com/search/keyword/1/0_${nm}">다중뎬핑</a><button class="btn g" data-a="copy" data-t="${esc(p.zh)}">이름 복사</button><button class="btn ${isFav?'on-fav':'g'}" data-a="fav" data-k="${esc(p.key)}">${isFav?'♥ 찜됨':'♡ 찜'}</button><button class="btn ${isDone?'on-done':'g'}" data-a="done" data-k="${esc(p.key)}">${isDone?'✓ 가봄':'가봄'}</button></div>`;
   body.innerHTML=`${back}<h2 class="dt-h">${esc(p.ko)}${hanInline(p,'han-h')}</h2><p class="row" style="margin-top:4px"><span class="tg ar">${AREA_SHORT[p.area]||CAT[p.c]}</span>${p.tags.map(t=>TAG_LBL[t]?`<span class="tg${t=='yt'?' yt':t=='user'?' user':t=='sheet'?' sheet':''}">${TAG_LBL[t]}</span>`:'').join('')}${p.zh!==brandKey(p)?`<span class="zh" style="font-size:13px">${esc(p.zh)}</span>`:''}</p>${verBanner}${recHtml}${actRow}<h3>${esc(homeName())}에서 가는 길</h3>${h}${mallSec}<div class="memo-box"><input id="pmemo" type="text" data-k="${esc(p.key)}" value="${esc(memo)}" placeholder="내 메모 남기기 (브라우저 자동 저장)"><small id="pmemo-st">현재 기기에만 저장됩니다.</small></div>${delHtml}${cmtHtml}`+SRC;
   map.fitBounds(L.latLngBounds(pts).pad(.14),{animate:false,maxZoom:15});
@@ -1064,7 +1079,7 @@ const fmtDt=iso=>{const d=new Date(iso);if(isNaN(d))return'';return`${d.getFullY
 async function loadCommentCounts(){
   if(!SB_URL||!SB_KEY)return;
   try{
-    const res=await fetch(`${SB_URL}/rest/v1/place_comments?select=place_key`,{headers:{apikey:SB_KEY}});
+    const res=await fetchT(`${SB_URL}/rest/v1/place_comments?select=place_key`,{headers:{apikey:SB_KEY}});
     if(!res.ok)return;
     const rows=await res.json();
     const m=new Map();
@@ -1076,7 +1091,7 @@ async function loadCommentCounts(){
 async function loadPlaceComments(key){
   if(!SB_URL||!SB_KEY)return;
   try{
-    const res=await fetch(`${SB_URL}/rest/v1/place_comments?place_key=eq.${encodeURIComponent(key)}&order=created_at.desc&limit=50`,{headers:{apikey:SB_KEY}});
+    const res=await fetchT(`${SB_URL}/rest/v1/place_comments?place_key=eq.${encodeURIComponent(key)}&order=created_at.desc&limit=50`,{headers:{apikey:SB_KEY}});
     if(!res.ok)throw Error('HTTP '+res.status);
     const rows=await res.json();
     commentCache.set(key,rows);
@@ -1085,7 +1100,7 @@ async function loadPlaceComments(key){
   }catch(e){
     console.warn('place_comments load failed:',e);
     const el=$('cmt-list');
-    if(el&&V.t=='place'&&PL[V.p]?.key===key&&!commentCache.has(key))el.innerHTML='<p class="cmt-empty">댓글을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>';
+    if(el&&V.t=='place'&&PL[V.p]?.key===key&&!commentCache.has(key))el.innerHTML='<p class="cmt-empty">댓글을 불러오지 못했습니다. 중국 내 무VPN 환경에서는 댓글·추가 기능이 제한될 수 있습니다.</p>';
   }
 }
 function renderComments(key){
@@ -1094,7 +1109,13 @@ function renderComments(key){
   const rows=commentCache.get(key)||[];
   if(cnt)cnt.textContent=rows.length?`${rows.length}개`:'';
   if(!rows.length){list.innerHTML='<p class="cmt-empty">아직 댓글이 없어요. 첫 방문 후기를 남겨보세요!</p>';return}
-  list.innerHTML=rows.map(r=>`<div class="cmt-item" data-cid="${esc(r.id)}"><div class="cmt-hd"><b>${esc(r.author||'익명')}</b><span class="cmt-dt">${fmtDt(r.created_at)}</span><button type="button" class="cmt-del-btn" data-a="cmtdelopen" data-cid="${esc(r.id)}">삭제</button></div><p class="cmt-body">${esc(r.body)}</p><div id="cdel-${esc(r.id)}" class="del-box" hidden><small style="font-weight:700">작성 시 입력한 비밀번호를 입력하세요.</small><input id="cdel-pin-${esc(r.id)}" type="password" maxlength="20" autocomplete="off" placeholder="비밀번호 입력" value=""><div class="row"><button type="button" class="btn del" data-a="cmtdelconf" data-cid="${esc(r.id)}" data-k="${esc(key)}">삭제 확인</button><button type="button" class="btn g" data-a="cmtdelcancel" data-cid="${esc(r.id)}">취소</button></div><div id="cdel-msg-${esc(r.id)}" class="af-msg err" hidden></div></div></div>`).join('');
+  const agg=new Map();
+  for(const r of rows)if(Array.isArray(r.tags))for(const t of r.tags)if(CMT_TAG_MAP[t])agg.set(t,(agg.get(t)||0)+1);
+  const sumHtml=agg.size?`<div class="cmt-sum">${[...agg.entries()].sort((a,b)=>b[1]-a[1]).map(([t,c])=>`<span class="cmt-tg">${CMT_TAG_MAP[t]} <b>${c}</b></span>`).join('')}</div>`:'';
+  list.innerHTML=sumHtml+rows.map(r=>{
+    const rtags=Array.isArray(r.tags)?r.tags.filter(t=>CMT_TAG_MAP[t]):[];
+    return`<div class="cmt-item" data-cid="${esc(r.id)}"><div class="cmt-hd"><b>${esc(r.author||'익명')}</b><span class="cmt-dt">${fmtDt(r.created_at)}</span><button type="button" class="cmt-del-btn" data-a="cmtdelopen" data-cid="${esc(r.id)}">삭제</button></div>${rtags.length?`<div class="cmt-item-tags">${rtags.map(t=>`<span class="cmt-tg">${CMT_TAG_MAP[t]}</span>`).join('')}</div>`:''}<p class="cmt-body">${esc(r.body)}</p><div id="cdel-${esc(r.id)}" class="del-box" hidden><small style="font-weight:700">작성 시 입력한 비밀번호를 입력하세요.</small><input id="cdel-pin-${esc(r.id)}" type="password" maxlength="20" autocomplete="off" placeholder="비밀번호 입력" value=""><div class="row"><button type="button" class="btn del" data-a="cmtdelconf" data-cid="${esc(r.id)}" data-k="${esc(key)}">삭제 확인</button><button type="button" class="btn g" data-a="cmtdelcancel" data-cid="${esc(r.id)}">취소</button></div><div id="cdel-msg-${esc(r.id)}" class="af-msg err" hidden></div></div></div>`;
+  }).join('');
 }
 const setCmtMsg=(txt,err)=>{const m=$('cmt-msg');if(!m)return;m.hidden=false;m.className='af-msg '+(err?'err':'ok');m.textContent=txt};
 async function submitComment(key){
@@ -1104,7 +1125,7 @@ async function submitComment(key){
   if(author)try{localStorage.setItem('sh-author',author)}catch{}
   const btn=$('cmt-sub');if(btn){btn.disabled=true;btn.textContent='등록 중...'}
   try{
-    const res=await fetch(`${SB_URL}/rest/v1/rpc/add_place_comment`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_pin:pin,p_place_key:key,p_author:author||'익명',p_body:bodyTxt})});
+    const res=await fetch(`${SB_URL}/rest/v1/rpc/add_place_comment`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_pin:pin,p_place_key:key,p_author:author||'익명',p_body:bodyTxt,p_tags:[...cmtTags]})});
     const txt=await res.text();
     if(!res.ok)return setCmtMsg(txt.includes('RATE_LIMITED')?'요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.':txt.includes('INVALID_PIN_LENGTH')?'삭제용 비밀번호를 4~20자로 입력해 주세요.':'등록 실패: '+txt.slice(0,100),true);
     sessionStorage.setItem('sh-my-pin',pin);
@@ -1113,6 +1134,8 @@ async function submitComment(key){
     const next=[row,...prev];
     commentCache.set(key,next);
     commentCnt.set(key,next.length);
+    cmtTags.clear();
+    document.querySelectorAll('.cmt-tags-pick button').forEach(b=>b.setAttribute('aria-pressed','false'));
     if($('cmt-body'))$('cmt-body').value='';
     renderComments(key);
     setCmtMsg('댓글을 등록했습니다.',false);
@@ -1322,6 +1345,7 @@ document.addEventListener('click',e=>{
     delopen(){const b=$('del-box');if(b)b.hidden=!b.hidden},
     delcancel(){const b=$('del-box');if(b)b.hidden=true},
     delconf(){confirmDeletePlace(d.id)},
+    cmttag(){const k=d.t;if(cmtTags.has(k))cmtTags.delete(k);else cmtTags.add(k);t.setAttribute('aria-pressed',cmtTags.has(k))},
     cmtsub(){submitComment(d.k)},
     cmtdelopen(){const b=$('cdel-'+d.cid);if(b)b.hidden=!b.hidden},
     cmtdelcancel(){const b=$('cdel-'+d.cid);if(b)b.hidden=true},
@@ -1400,6 +1424,7 @@ matchMedia('(prefers-color-scheme:dark)').addEventListener('change',retheme);
   loadUserPlaces();loadSheetPlaces();loadCommentCounts();
   try{if(!localStorage.getItem('sh-notice-v1'))openNoticeDlg()}catch{}
 }catch(x){console.error(x);body.innerHTML='<p class="note">노선 데이터를 불러오지 못했습니다. data/bundle.js 파일이 같은 폴더에 있는지 확인해 주세요.</p>'}})();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 }
 </script>
 </body>
