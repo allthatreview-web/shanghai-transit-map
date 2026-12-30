@@ -82,6 +82,10 @@ svg{flex:none;vertical-align:middle}
 .pill{flex:none;height:30px;padding:0 10px;border-radius:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:12px;font-weight:600;white-space:nowrap}
 .pill[aria-pressed=true]{background:var(--head);border-color:var(--head);color:var(--head-ink)}
 .pill[data-tag=yt][aria-pressed=true]{background:#c92a2a;border-color:#c92a2a;color:#fff}
+.pill[data-tag=play][aria-pressed=true]{background:#7c3aed;border-color:#7c3aed;color:#fff}
+.pill[data-tag=art][aria-pressed=true]{background:#0f766e;border-color:#0f766e;color:#fff}
+.pill[data-tag=nature][aria-pressed=true]{background:#2b8a3e;border-color:#2b8a3e;color:#fff}
+.pill[data-tag=night][aria-pressed=true]{background:#364fc7;border-color:#364fc7;color:#fff}
 .pill[data-tag=hotel][aria-pressed=true]{background:#2451a6;border-color:#2451a6;color:#fff}
 .pill[data-tag=spa][aria-pressed=true]{background:#c85a17;border-color:#c85a17;color:#fff}
 .pill[data-t=mich][aria-pressed=true]{background:var(--ms);border-color:var(--ms);color:#fff}
@@ -124,6 +128,8 @@ svg{flex:none;vertical-align:middle}
 .tg.yt{background:light-dark(#fdecec,#3f1a1a);color:light-dark(#b51c1c,#ff8787)}
 .tg.ht{background:light-dark(#e8f1ff,#192b47);color:light-dark(#2451a6,#8ab8ff);font-weight:700}
 .tg.sp{background:light-dark(#fff0e6,#3b2210);color:light-dark(#b84b14,#ffab70);font-weight:700}
+.tg.pl{background:light-dark(#f3e8ff,#2d1c47);color:light-dark(#6d28d9,#c4b5fd);font-weight:700}
+.tg.nt{background:light-dark(#e8ecff,#1b2447);color:light-dark(#364fc7,#93a8ff);font-weight:700}
 .tg.user{background:light-dark(#e3f5f8,#113038);color:light-dark(#0b6374,#7ed8eb)}
 .tg.sheet{background:light-dark(#e6f6ec,#122f1f);color:light-dark(#1b6b3a,#7be0a2)}
 .tg.ver-check{background:light-dark(#fff3e0,#3d2608);color:light-dark(#b45309,#ffbe66)}
@@ -452,7 +458,7 @@ const AREA_SHORT={pd:'푸둥',pw:'푸시 서부',pc:'푸시 도심',pn:'푸시 �
 const SB_URL='https://zdfqxzwnsqmwgurkstkc.supabase.co';
 const SB_KEY='sb_publishable_Gn3-yrnyej05lPtJBu4m8Q_PmSV4z5I';
 const SB_EDITOR_URL='https://supabase.com/dashboard/project/zdfqxzwnsqmwgurkstkc/editor';
-const TAG_LBL={kids:'아이와',moms:'엄마모임',hotel:'호캉스',spa:'온천·찜질',kr:'한식',cafe:'카페·디저트',yt:'유튜버',user:'직접추가',sheet:'시트연동'};
+const TAG_LBL={kids:'아이와',moms:'엄마모임',play:'놀이·체험',art:'박물관·전시',nature:'공원·고진',night:'야경·야시장',hotel:'호캉스',spa:'온천·찜질',kr:'한식',cafe:'카페·디저트',yt:'유튜버',user:'직접추가',sheet:'시트연동'};
 const VER_BADGE={check:['ver-check','⚠ 영업 확인 필요'],dir:['ver-dir','업소록 확인'],'2026':['ver-2026','2026 확인'],media:['ver-dir','매체 소개']};
 const SPECIAL=new Set(['磁浮','市域机场']);
 const OOS_XFER=new Set(['上海火车站','南京西路','龙华','一大会址·新天地','虹桥2号航站楼','浦东1号2号航站楼','龙阳路']);
@@ -829,6 +835,10 @@ function listTitle(){
   if(F.tag=='cafe')return`카페·디저트`;
   if(F.tag=='yt')return`유튜버 추천`;
   if(F.tag=='moms')return`엄마들 모임`;
+  if(F.tag=='play')return`놀이공원·체험·액티비티`;
+  if(F.tag=='art')return`박물관·미술관·전시`;
+  if(F.tag=='nature')return`공원·자연·고진 산책`;
+  if(F.tag=='night')return`야경·전망·야시장`;
   if(F.tag=='hotel')return`호캉스 호텔·리조트`;
   if(F.tag=='spa')return`온천·찜질방·스파`;
   if(F.tag=='user')return`직접 추가한 곳`;
@@ -945,18 +955,24 @@ function placesHtml(){
   ${[['all','전체'],['walk','도보 15분'],['direct','환승 없이'],['one','환승 1회']].map(o=>`<button class="pill" data-a="scopef" data-v="${o[0]}" aria-pressed="${F.scope==o[0]}">${o[1]}</button>`).join('')}
   <button class="pill" data-a="tgl" data-t="u30" aria-pressed="${F.u30}">30분 이내</button>
 </div>
-<div class="pills" role="group" aria-label="분류·테마 필터">
+<div class="pills" role="group" aria-label="분류·조건 필터">
   <button class="pill" data-a="catonly" data-c="f" aria-pressed="${F.c.f&&!F.c.m&&!F.c.s}">식당 ${n.f}</button>
   <button class="pill" data-a="catonly" data-c="m" aria-pressed="${F.c.m&&!F.c.f&&!F.c.s}">쇼핑 ${n.m}</button>
   <button class="pill" data-a="catonly" data-c="s" aria-pressed="${F.c.s&&!F.c.f&&!F.c.m}">명소 ${n.s}</button>
   <button class="pill" data-a="tgl" data-t="indoor" aria-pressed="${F.indoor}">실내·비오는날</button>
   <button class="pill" data-a="tgl" data-t="free" aria-pressed="${F.free}">무료 명소</button>
-  <button class="pill" data-a="tagf" data-tag="moms" aria-pressed="${F.tag=='moms'}">엄마모임</button>
-  <button class="pill" data-a="tagf" data-tag="hotel" aria-pressed="${F.tag=='hotel'}">호캉스</button>
-  <button class="pill" data-a="tagf" data-tag="spa" aria-pressed="${F.tag=='spa'}">온천·찜질</button>
   <button class="pill" data-a="tgl" data-t="mich" aria-pressed="${F.mich}">★ 미슐랭</button>
   <button class="pill" data-a="tagf" data-tag="user" aria-pressed="${F.tag=='user'}">직접추가</button>
   <button class="pill" data-a="tgl" data-t="dedup" aria-pressed="${F.dedup}">체인 1곳만</button>
+</div>
+<div class="pills" role="group" aria-label="테마·활동 필터">
+  <button class="pill" data-a="tagf" data-tag="moms" aria-pressed="${F.tag=='moms'}">엄마모임</button>
+  <button class="pill" data-a="tagf" data-tag="play" aria-pressed="${F.tag=='play'}">놀이·체험</button>
+  <button class="pill" data-a="tagf" data-tag="art" aria-pressed="${F.tag=='art'}">박물관·전시</button>
+  <button class="pill" data-a="tagf" data-tag="nature" aria-pressed="${F.tag=='nature'}">공원·고진</button>
+  <button class="pill" data-a="tagf" data-tag="night" aria-pressed="${F.tag=='night'}">야경·야시장</button>
+  <button class="pill" data-a="tagf" data-tag="hotel" aria-pressed="${F.tag=='hotel'}">호캉스</button>
+  <button class="pill" data-a="tagf" data-tag="spa" aria-pressed="${F.tag=='spa'}">온천·찜질</button>
   ${hasExtra?'<button class="pill rst" data-a="resetf">초기화</button>':''}
 </div>
 ${favBar}
@@ -985,6 +1001,8 @@ function card(p,extraCnt){
   if(p.tags.includes('yt'))badges.push(`<span class="tg yt">유튜버</span>`);
   if(p.tags.includes('hotel'))badges.push(`<span class="tg ht">호캉스</span>`);
   if(p.tags.includes('spa'))badges.push(`<span class="tg sp">온천·찜질</span>`);
+  if(p.tags.includes('play'))badges.push(`<span class="tg pl">놀이·체험</span>`);
+  if(F.tag=='night'&&p.tags.includes('night'))badges.push(`<span class="tg nt">야경</span>`);
   if(p.tags.includes('user'))badges.push(`<span class="tg user">직접추가</span>`);
   if(p.tags.includes('sheet'))badges.push(`<span class="tg sheet">시트연동</span>`);
   if(p.c=='m'&&p.fc)badges.push(`<span class="tg ar">맛집 ${p.fc}</span>`);
@@ -1092,7 +1110,7 @@ function vPlace(){
   const delHtml=p.isUser?`<div style="margin-top:12px"><button class="btn g" data-a="delopen" style="color:var(--acc)">이 장소 삭제</button><div id="del-box" class="del-box" hidden><small style="font-weight:700">작성 시 입력한 비밀번호를 입력하세요.</small><input id="del-pin" type="password" maxlength="20" autocomplete="off" placeholder="비밀번호 입력" value=""><div class="row"><button class="btn del" data-a="delconf" data-id="${esc(p.uid)}">삭제 확인</button><button class="btn g" data-a="delcancel">취소</button></div><div id="del-msg" class="af-msg err" hidden></div></div></div>`:'';
   const cmtHtml=`<section class="cmt-wrap" aria-label="방문 댓글"><h3>💬 방문 댓글 <span id="cmt-cnt" class="zh"></span></h3><div id="cmt-list" class="cmt-list"><p class="cmt-empty">댓글을 불러오는 중입니다...</p></div><div class="cmt-form"><div class="cmt-row"><input id="cmt-author" type="text" maxlength="40" placeholder="닉네임 (예: 민지엄마)" value="${esc(savedAuthor)}"><input id="cmt-pin" type="password" maxlength="20" autocomplete="off" placeholder="삭제용 비밀번호 (4자리 이상)" value="${esc(myPin)}"></div><div class="cmt-tags-pick" role="group" aria-label="한 줄 태그 선택">${CMT_TAGS.map(([k,lb])=>`<button type="button" data-a="cmttag" data-t="${k}" aria-pressed="false">${lb}</button>`).join('')}</div><textarea id="cmt-body" maxlength="500" placeholder="다녀오신 후기나 팁을 남겨주세요 (모두와 공유됩니다)"></textarea><small class="note" style="margin:0">작성 시 정한 비밀번호로 본인 댓글만 삭제할 수 있습니다.</small><div id="cmt-msg" class="af-msg" hidden></div><button type="button" class="btn sub" id="cmt-sub" data-a="cmtsub" data-k="${esc(p.key)}">댓글 남기기</button></div></section>`;
   const actRow=`<div class="row" style="margin:10px 0"><a class="btn nav" target="_blank" rel="noopener" href="${navUrl}">가오더 길찾기</a><a class="btn" target="_blank" rel="noopener" href="https://uri.amap.com/marker?position=${p.lng},${p.lat}&name=${nm}&coordinate=wgs84&callnative=1">가오더 지도</a><a class="btn dp" target="_blank" rel="noopener" href="https://www.dianping.com/search/keyword/1/0_${nm}">다중뎬핑</a><button class="btn g" data-a="copy" data-t="${esc(p.zh)}">이름 복사</button><button class="btn ${isFav?'on-fav':'g'}" data-a="fav" data-k="${esc(p.key)}">${isFav?'♥ 찜됨':'♡ 찜'}</button><button class="btn ${isDone?'on-done':'g'}" data-a="done" data-k="${esc(p.key)}">${isDone?'✓ 가봄':'가봄'}</button></div>`;
-  body.innerHTML=`${back}<h2 class="dt-h">${esc(p.ko)}${hanInline(p,'han-h')}</h2><p class="row" style="margin-top:4px"><span class="tg ar">${AREA_SHORT[p.area]||CAT[p.c]}</span>${p.tags.map(t=>TAG_LBL[t]?`<span class="tg${t=='yt'?' yt':t=='hotel'?' ht':t=='spa'?' sp':t=='user'?' user':t=='sheet'?' sheet':''}">${TAG_LBL[t]}</span>`:'').join('')}${p.zh!==brandKey(p)?`<span class="zh" style="font-size:13px">${esc(p.zh)}</span>`:''}</p>${verBanner}${recHtml}${actRow}<h3>${esc(homeName())}에서 가는 길</h3>${h}${mallSec}<div class="memo-box"><input id="pmemo" type="text" data-k="${esc(p.key)}" value="${esc(memo)}" placeholder="내 메모 남기기 (브라우저 자동 저장)"><small id="pmemo-st">현재 기기에만 저장됩니다.</small></div>${delHtml}${cmtHtml}`+SRC;
+  body.innerHTML=`${back}<h2 class="dt-h">${esc(p.ko)}${hanInline(p,'han-h')}</h2><p class="row" style="margin-top:4px"><span class="tg ar">${AREA_SHORT[p.area]||CAT[p.c]}</span>${p.tags.map(t=>TAG_LBL[t]?`<span class="tg${t=='yt'?' yt':t=='play'?' pl':t=='night'?' nt':t=='hotel'?' ht':t=='spa'?' sp':t=='user'?' user':t=='sheet'?' sheet':''}">${TAG_LBL[t]}</span>`:'').join('')}${p.zh!==brandKey(p)?`<span class="zh" style="font-size:13px">${esc(p.zh)}</span>`:''}</p>${verBanner}${recHtml}${actRow}<h3>${esc(homeName())}에서 가는 길</h3>${h}${mallSec}<div class="memo-box"><input id="pmemo" type="text" data-k="${esc(p.key)}" value="${esc(memo)}" placeholder="내 메모 남기기 (브라우저 자동 저장)"><small id="pmemo-st">현재 기기에만 저장됩니다.</small></div>${delHtml}${cmtHtml}`+SRC;
   map.fitBounds(L.latLngBounds(pts).pad(.14),{animate:false,maxZoom:15});
   if(commentCache.has(p.key))renderComments(p.key);
   loadPlaceComments(p.key);
@@ -1335,7 +1353,7 @@ document.addEventListener('click',e=>{
     scopef(){F.scope=d.v;if(d.v=='all'){F.area='all';F.bounds=null;mapBoundsMoved=false}lim=40;save();render();scrollToList()},
     catonly(){const only=F.c[d.c]&&Object.keys(CAT).every(k=>k==d.c||!F.c[k]);F.c=only?{m:1,f:1,s:1}:{m:d.c=='m'?1:0,f:d.c=='f'?1:0,s:d.c=='s'?1:0};lim=40;save();render();scrollToList()},
     tgl(){F[d.t]=!F[d.t];lim=40;save();render();scrollToList()},
-    tagf(){F.tag=F.tag==d.tag?'':d.tag;if(F.tag=='yt'||F.tag=='hotel'||F.tag=='spa'||F.tag=='user'||F.tag=='sheet')F.scope='all';lim=40;save();render();scrollToList()},
+    tagf(){F.tag=F.tag==d.tag?'':d.tag;if(['yt','hotel','spa','play','art','nature','night','user','sheet'].includes(F.tag))F.scope='all';lim=40;save();render();scrollToList()},
     resetf(){F={c:{m:1,f:1,s:1},scope:'all',area:'all',tag:'',cur:true,mich:false,dedup:false,fav:false,u30:false,indoor:false,free:false,q:'',bounds:null};mapBoundsMoved=false;sharedFavKeys=null;$('q').value='';lim=40;save();render()},
     mapbounds(){
       if(F.bounds&&!mapBoundsMoved){F.bounds=null;mapBoundsMoved=false}
